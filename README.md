@@ -50,7 +50,7 @@ Each `.html` page holds two scripts:
 
 - Each screen keeps its own copy of the sample data. A change made on one screen (editing a sortie,
   saving a log entry, completing an ETIC item, adding a Red Ball) does not appear on the other screens.
-- Changes reset when a page is reloaded. Nothing is saved to a server. Two things are kept in this browser so they carry from page to page: the units picked in the Unit filter, and the units, aircraft types and aircraft set on the Admin page (Reset to Sample List on that page puts the sample back).
+- Changes reset when a page is reloaded. Nothing is saved to a server. Two things are kept in this browser so they carry from page to page: the units picked in the Unit filter, and the units, aircraft types and aircraft set on the Admin page (Reset Prototype Data on the Admin page puts the sample back).
 - There is no sign-in. The user shown in the header is sample data, and Sign Out returns to the Status screen.
 
 In the real app every screen reads and writes the same records in the database.

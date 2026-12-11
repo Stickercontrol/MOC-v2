@@ -33,7 +33,8 @@ a{color:#2b39cd}a:hover{color:#162188}
 <a href="EngJoap.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px;">ENG-JOAP</a>
 <a href="Admin.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px; background: #2b39cd;">Admin</a>
 </nav>
-<span aria-hidden="true" style="margin-left: auto; width: 1px; height: 36px; flex-shrink: 0; background: #ffffff; opacity: 0.6;"></span>
+<button type="button" onClick="{{askReset}}" title="Prototype only: puts back the sample units, aircraft and unit filter" style="margin-left: auto; flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px dashed #ffce4f; border-radius: 8px; background: transparent; color: #ffce4f; font: inherit; font-size: 13.5px; font-weight: 600; font-style: italic; cursor: pointer; white-space: nowrap;"><span aria-hidden="true" style="font-style: normal;">↺</span>Reset Prototype Data</button>
+<span aria-hidden="true" style="margin-left: 0; width: 1px; height: 36px; flex-shrink: 0; background: #ffffff; opacity: 0.6;"></span>
 <span style="display: flex; flex-direction: column; align-items: flex-start; white-space: nowrap; font-size: 13.5px; line-height: 1.3; flex-shrink: 0;"><span style="font-weight: 600;">Maj T. Cole</span><span>Admin · Signed in</span><a href="StatusBoard.html" title="Sign-in and sign-out are not part of this prototype" style="color: #ffffff; font-weight: 600;">Sign Out</a></span>
 </header>
 <main style="max-width: 1392px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
@@ -42,7 +43,6 @@ a{color:#2b39cd}a:hover{color:#162188}
 <h1 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600;">Units and Aircraft</h1>
 <span style="font-size: 13.5px; color: #666666;">Admin · the units on base, their aircraft types and the aircraft assigned to each · {{totalLine}}</span>
 </div>
-<button type="button" onClick="{{askReset}}" style="height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #6a9dff; background: #ffffff; color: #3347ff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;">Reset to Sample List</button>
 </div>
 
 <x-import component-from-global-scope="SCTechDesignSystem_9f6dac.AlertBanner" kind="info" title="Admin only · changes apply on every page" detail="The Unit filter, the unit groups on the Status page (board and report), and the aircraft types and units shown on the ETICs, Sortie Schedule and Aircraft History pages all come from this list. Other users see the list but cannot change it."></x-import>
@@ -140,13 +140,21 @@ a{color:#2b39cd}a:hover{color:#162188}
 <sc-if value="{{noTypes}}" hint-placeholder-val="{{false}}">
 <span style="padding: 14px 18px; border-top: 1px solid #f3f3f3; font-size: 15px; color: #666666;">No aircraft types yet. Add the types this unit flies.</span>
 </sc-if>
-<div style="border-top: 1px solid #dddddd; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; background: #f8f9ff;">
-<label style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600;">Add a type
+<sc-if value="{{newType.open}}" hint-placeholder-val="{{false}}">
+<div style="border-top: 1px solid #dddddd; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; background: #e9f2ff;">
+<label style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600;">New aircraft type
 <input value="{{newType.value}}" onChange="{{newType.set}}" placeholder="e.g. MC-130J Commando II" style="height: 44px; box-sizing: border-box; border: 1px solid #dddddd; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; background: #ffffff;">
 </label>
 <button type="button" onClick="{{newType.save}}" style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: #3347ff; color: #ffffff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;">Add Type</button>
+<button type="button" onClick="{{newType.cancel}}" style="height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #6a9dff; background: #ffffff; color: #3347ff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;">Cancel</button>
 <sc-if value="{{newType.hasErr}}" hint-placeholder-val="{{false}}"><span style="flex: 1 1 100%; font-size: 13.5px; font-weight: 600; color: #c62828;">{{newType.err}}</span></sc-if>
 </div>
+</sc-if>
+<sc-if value="{{newType.closed}}" hint-placeholder-val="{{true}}">
+<div style="border-top: 1px solid #dddddd; padding: 12px 18px;">
+<button type="button" onClick="{{newType.start}}" style="height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #6a9dff; background: #ffffff; color: #3347ff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;">＋ Add Type</button>
+</div>
+</sc-if>
 </section>
 
 <section style="background: #ffffff; border-radius: 10px; display: flex; flex-direction: column;">
@@ -204,7 +212,7 @@ a{color:#2b39cd}a:hover{color:#162188}
 </div>
 </sc-if>
 </div>
-<span style="font-size: 13.5px; color: #666666;">Prototype: the list is kept in this browser, so changes show on the other pages when they are opened or reloaded. Reset to Sample List puts back the sample units.</span>
+<span style="font-size: 13.5px; color: #666666;">Prototype: the list is kept in this browser, so changes show on the other pages when they are opened or reloaded. Reset Prototype Data (top bar) puts back the sample units.</span>
 </main>
 <sc-if value="{{confirm.open}}" hint-placeholder-val="{{false}}">
 <div style="position: absolute; top: 72px; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(16, 18, 35, 0.5); display: flex; justify-content: center; align-items: flex-start; padding: 48px 24px; box-sizing: border-box;">
@@ -244,7 +252,7 @@ class Component extends DCLogic {
     const setUnits = (next, extra) => { save(next); this.setState({ units: next, ...(extra || {}) }); };
     const patchCur = (fn, extra) => setUnits(units.map((u) => u.id === cur.id ? fn(u) : u), extra);
     const total = units.reduce((n, u) => n + u.tails.length, 0);
-    const reset = { det: null, detErr: '', nt: '', ntErr: '', editType: null, add: { tails: '', type: null }, addErr: '', editTail: null, ed: null };
+    const reset = { det: null, detErr: '', ntOpen: false, nt: '', ntErr: '', editType: null, add: { tails: '', type: null }, addErr: '', editTail: null, ed: null };
     const unitList = units.map((u) => {
       const on = cur && u.id === cur.id;
       return { name: u.name, on, swatch: (PAL[u.color] || PAL.grey)[1],
@@ -316,13 +324,15 @@ class Component extends DCLogic {
       };
     }) : [];
     const newType = {
-      value: S.nt, err: S.ntErr, hasErr: !!S.ntErr,
+      value: S.nt, err: S.ntErr, hasErr: !!S.ntErr, open: !!S.ntOpen, closed: !S.ntOpen,
+      start: () => this.setState({ ntOpen: true, nt: '', ntErr: '' }),
+      cancel: () => this.setState({ ntOpen: false, nt: '', ntErr: '' }),
       set: (e) => this.setState({ nt: e.target.value, ntErr: '' }),
       save: () => {
         const t = S.nt.trim();
         if (!t) return this.setState({ ntErr: 'Enter a type name.' });
         if (cur.types.includes(t)) return this.setState({ ntErr: cur.name + ' already has ' + t + '.' });
-        patchCur((u) => ({ ...u, types: u.types.concat([t]) }), { nt: '', ntErr: '', msg: say(t + ' added to ' + cur.name + '.') });
+        patchCur((u) => ({ ...u, types: u.types.concat([t]) }), { ntOpen: false, nt: '', ntErr: '', msg: say(t + ' added to ' + cur.name + '.') });
       }
     };
     const typeOpts = (u, keep) => [{ value: '', label: 'No type set' }].concat(u.types.map((t) => ({ value: t, label: t }))).concat(keep && !u.types.includes(keep) ? [{ value: keep, label: keep }] : []);
@@ -392,8 +402,8 @@ class Component extends DCLogic {
       noAc: !!cur && cur.tails.length === 0,
       acCaption: cur ? cur.tails.length + ' aircraft · sorted by tail number · pick each aircraft\'s type from this unit\'s types' : '',
       add,
-      askReset: () => this.setState({ confirm: { title: 'Reset to the sample list?', message: 'Puts back the six sample units and their aircraft. Changes made on this page are lost.', detail: 'This only affects this prototype in this browser.', okLabel: 'Yes, Reset', danger: true,
-        run: () => { try { window.localStorage.removeItem('moc.fleet.v2'); } catch (err) { /* storage unavailable */ } this.setState({ units: SEED, cur: SEED[0].id, ...reset, msg: say('Sample list restored.') }); } } }),
+      askReset: () => this.setState({ confirm: { title: 'Reset prototype data?', message: 'Puts back the six sample units, their aircraft types and aircraft, and clears the Unit filter on every page. Changes made on this page are lost.', detail: 'This only affects this prototype in this browser.', okLabel: 'Yes, Reset', danger: true,
+        run: () => { try { window.localStorage.removeItem('moc.fleet.v2'); window.localStorage.removeItem('moc.units.v2'); } catch (err) { /* storage unavailable */ } this.setState({ units: SEED, cur: SEED[0].id, ...reset, msg: say('Prototype data reset to the sample units and aircraft.') }); } } }),
       confirm: { open: !!c, title: c ? c.title : '', message: c ? c.message : '', detail: c ? c.detail : '', okLabel: c ? c.okLabel : '', okBg: c && c.danger ? '#c62828' : '#3347ff',
         cancel: () => this.setState({ confirm: null }),
         ok: () => { const run = c && c.run; this.setState({ confirm: null }); if (run) run(); } }
