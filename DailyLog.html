@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Ops Center · daily log</title>
+<link rel="icon" href="sctech-logo.png">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="bundle.css">
+<script src="react.production.min.js"></script>
+<script src="react-dom.production.min.js"></script>
+<script src="bundle.js"></script>
+<script src="dc-lite.js" defer></script>
+</head>
+<body>
+<div id="dc-root"></div>
+<script type="text/x-dc-template">
+<helmet>
+<style>
+body{margin:0}
+a{color:#2b39cd}a:hover{color:#162188}
+</style>
+</helmet>
+<div style="position: relative; min-height: 1180px; background: #f0f0f0; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Roboto, system-ui, sans-serif; color: #111111;">
+<header style="background: #3347ff; color: #ffffff; min-height: 72px; display: flex; flex-wrap: nowrap; align-items: center; gap: 20px; padding: 4px 24px; box-sizing: border-box; overflow-x: auto;">
+<span style="display: inline-flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; flex-shrink: 0;"><img src="sctech-logo.png" alt="SC Tech" style="height: 64px; width: auto; border-radius: 10px; display: block;"><span style="max-width: 72px; line-height: 1.2; text-align: center; padding: 5px 10px; border: 2px solid #ffce4f; border-radius: 8px;">Mission Ops Center</span></span>
+<nav style="display: flex; flex-wrap: nowrap; gap: 4px; flex: 1 0 auto; white-space: nowrap;" aria-label="Main">
+<a href="StatusBoard.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px;">Status</a>
+<a href="DailyLog.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px; background: #2b39cd;">Log</a>
+<a href="ETICs.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px;">ETICs</a>
+<a href="FlyingSchedule.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px;"><span style="display: inline-block; text-align: center; line-height: 1.2; vertical-align: middle;">Sortie<br>Schedule</span></a>
+<a href="CannBall.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px;"><span style="display: inline-block; text-align: center; line-height: 1.2; vertical-align: middle;">CANN /<br>Red Ball</span></a>
+<a href="EngJoap.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px;">ENG-JOAP</a>
+<a href="Admin.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px;">Admin</a>
+</nav>
+<span aria-hidden="true" style="margin-left: auto; width: 1px; height: 36px; flex-shrink: 0; background: #ffffff; opacity: 0.6;"></span>
+<span style="display: flex; flex-direction: column; align-items: flex-start; white-space: nowrap; font-size: 13.5px; line-height: 1.3; flex-shrink: 0;"><span style="font-weight: 600;">Maj T. Cole</span><span>Signed in</span><a href="StatusBoard.html" title="Sign-in and sign-out are not part of this prototype" style="color: #ffffff; font-weight: 600;">Sign Out</a></span>
+</header>
+<main style="max-width: 1100px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h1 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600;">Log</h1>
+<span style="font-size: 13.5px; color: #666666;">Wed 25 Nov 2026 · Julian 26329 · Week of Mon 23 Nov</span>
+<div role="group" aria-label="Log view" style="display: inline-flex; padding: 4px; gap: 4px; background: #ffffff; border: 1px solid #dddddd; border-radius: 8px; align-self: flex-start;">
+<a href="DailyLog.html" aria-current="page" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; color: #ffffff; background: #3347ff;">List</a>
+<a href="Log.html" aria-current="false" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; color: #3347ff; background: transparent;">Grid</a>
+</div>
+</div>
+<a href="NewStatusEntry.html" style="display: inline-flex; align-items: center; height: 52px; padding: 0 24px; border-radius: 8px; background: #3347ff; color: #ffffff; font-size: 17px; font-weight: 600; text-decoration: none;">＋ New Entry</a>
+</div>
+
+<div role="group" aria-label="Unit · select one or more" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 18px; background: #ffffff; border-radius: 10px; border-left: 4px solid #3347ff;">
+<span style="font-size: 13px; font-weight: 600; color: #3347ff; text-transform: uppercase; margin-right: 8px;">Unit</span>
+<sc-for list="{{unitChips}}" as="u" hint-placeholder-count="5">
+<button type="button" aria-pressed="{{u.on}}" onClick="{{u.toggle}}" style="min-height: 44px; padding: 0 14px; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-sizing: border-box; color: {{u.color}}; background: {{u.bg}}; border: {{u.border}};">{{u.text}}</button>
+</sc-for>
+<span style="font-size: 13.5px; color: #666666; margin-left: 8px;">{{unitNote}}</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;">
+<span style="font-size: 13.5px; color: #666666;">Select one or more days · {{daysSummary}}</span>
+<button type="button" onClick="{{pickWeek}}" style="min-height: 44px; padding: 0 14px; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-sizing: border-box; color: {{weekBtn.color}}; background: {{weekBtn.bg}}; border: {{weekBtn.border}};">{{weekBtn.text}}</button>
+<button type="button" onClick="{{pickToday}}" style="min-height: 44px; padding: 0 14px; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-sizing: border-box; color: #111111; background: #ffffff; border: 1px solid #dddddd;">Today Only</button>
+</div>
+<div style="display: flex; align-items: stretch; gap: 8px;">
+<button type="button" onClick="{{prevWeek}}" aria-label="Previous week" style="flex: 0 0 auto; width: 56px; border: 1px solid #6a9dff; border-radius: 10px; background: #ffffff; color: #3347ff; font: inherit; font-size: 22px; font-weight: 600; cursor: pointer;">‹</button>
+<div role="group" aria-label="Days · select one or more" style="flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px;">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+<button type="button" aria-pressed="{{d.on}}" onClick="{{d.pick}}" style="min-height: 64px; border-radius: 10px; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: {{d.border}}; background: {{d.bg}}; color: #111111;">
+<span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: {{d.labelColor}};">{{d.check}}{{d.dow}}</span>
+<span style="font-size: 17px; font-weight: 600;">{{d.date}}</span>
+<span style="font-size: 13px; color: #666666;">{{d.count}} entries</span>
+</button>
+</sc-for>
+</div>
+<button type="button" onClick="{{nextWeek}}" aria-label="Next week" style="flex: 0 0 auto; width: 56px; border: 1px solid #6a9dff; border-radius: 10px; background: #ffffff; color: #3347ff; font: inherit; font-size: 22px; font-weight: 600; cursor: pointer;">›</button>
+</div>
+<sc-if value="{{offWeek}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 13.5px; color: #666666;">
+<span>Showing week of {{weekLabel}}</span>
+<button type="button" onClick="{{thisWeek}}" style="min-height: 44px; padding: 0; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: #2b39cd; cursor: pointer;">Back to This Week</button>
+</div>
+</sc-if>
+
+<x-import component-from-global-scope="SCTechDesignSystem_9f6dac.FilterBar" placeholder="Search tail, initials or details"></x-import>
+<div role="group" aria-label="Filters · select one or more" style="display: flex; flex-wrap: wrap; gap: 8px;">
+<sc-for list="{{chipList}}" as="k" hint-placeholder-count="8">
+<button type="button" aria-pressed="{{k.on}}" onClick="{{k.toggle}}" style="min-height: 44px; padding: 0 14px; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-sizing: border-box; color: {{k.color}}; background: {{k.bg}}; border: {{k.border}};">{{k.text}}</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+<span style="font-size: 13.5px; font-weight: 600; color: #666666; margin-right: 4px;">Within each day:</span>
+<div role="radiogroup" aria-label="Order within each day" style="display: inline-flex; padding: 4px; gap: 4px; background: #ffffff; border: 1px solid #dddddd; border-radius: 8px;">
+<sc-for list="{{orderOpts}}" as="o" hint-placeholder-count="2">
+<button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; color: {{o.color}}; background: {{o.bg}};">{{o.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<section style="background: #ffffff; border-radius: 10px; display: flex; flex-direction: column;">
+<button type="button" aria-expanded="{{logSec.open}}" onClick="{{logSec.toggle}}" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 18px; border: 0; background: transparent; font: inherit; cursor: pointer; text-align: left;">
+<span aria-hidden="true" style="display: inline-block; width: 20px; text-align: center; font-size: 17px; color: #3347ff; transform: {{logSec.rot}};">▾</span>
+<span style="font-size: 13px; font-weight: 600; color: #3347ff; text-transform: uppercase;">{{logTitle}}</span>
+<span style="font-size: 13.5px; color: #666666;">{{logSec.summary}}</span>
+</button>
+<sc-if value="{{logSec.open}}" hint-placeholder-val="{{true}}">
+<sc-for list="{{log}}" as="e" hint-placeholder-count="8">
+<sc-if value="{{e.isDate}}" hint-placeholder-val="{{false}}">
+<div style="background: #f0f0f0; border-top: 1px solid #dddddd; border-bottom: 1px solid #dddddd;">
+<button type="button" aria-expanded="{{e.open}}" onClick="{{e.toggle}}" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; background: transparent; font: inherit; cursor: pointer; color: #111111;">
+<span aria-hidden="true" style="display: inline-block; width: 20px; text-align: center; font-size: 17px; color: #3347ff; transform: {{e.rot}};">▾</span>
+<span style="font-size: 15px; font-weight: 600; color: {{e.labelColor}};">{{e.label}}</span>
+<span style="font-size: 13.5px; color: #666666;">{{e.summary}}</span>
+</button>
+</div>
+</sc-if>
+<sc-if value="{{e.isAc}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 18px 2px; border-top: 1px solid #f3f3f3;"><span style="font-family: {{e.acFont}}; font-size: 15px; font-weight: 600; color: #1c3a9e;">{{e.tail}}</span><span style="font-size: 13.5px; color: #666666;">{{e.acSummary}}</span></div>
+</sc-if>
+<sc-if value="{{e.isRow}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; align-items: center; gap: 0;">
+<span style="flex: 0 0 auto; width: 52px; margin-left: 18px; padding: 6px 0; border-radius: 6px; text-align: center; font-size: 13px; font-weight: 600; color: {{e.codeText}}; background: {{e.codeBg}};">{{e.code}}</span>
+<div style="flex: 1 1 auto; min-width: 0;"><x-import component-from-global-scope="SCTechDesignSystem_9f6dac.ListRow" title="{{e.title}}" caption="{{e.caption}}" trailing="{{e.trailing}}"></x-import></div>
+<span style="flex: 0 0 auto; display: flex; justify-content: flex-end; padding: 0 18px 0 12px;"><a href="Log.html" title="Edits are made in the grid view" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #6a9dff; border-radius: 8px; background: #ffffff; color: #3347ff; font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap; box-sizing: border-box;">Edit in Grid</a></span>
+</div>
+</sc-if>
+</sc-for>
+</sc-if>
+</section>
+<span style="font-size: 13.5px; color: #666666;">List view is for reviewing. Edit in Grid opens the grid view, where entries are changed and signed with Save and Sign; an edited entry keeps the original on record.</span>
+</main>
+<sc-if value="{{modal.open}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; top: 72px; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(16, 18, 35, 0.5); display: flex; justify-content: center; align-items: flex-start; padding: 48px 24px; box-sizing: border-box;">
+<div role="dialog" aria-modal="true" aria-label="{{modal.title}}" style="width: 100%; max-width: 800px; max-height: calc(100vh - 120px); position: sticky; top: 96px; background: #ffffff; border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column;">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid #eeeeee;">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700;">{{modal.title}}</h2>
+<button type="button" onClick="{{modal.cancel}}" aria-label="Close" style="width: 44px; height: 44px; border: 0; background: transparent; font: inherit; font-size: 17px; color: #666666; cursor: pointer;">✕</button>
+</div>
+<div style="padding: 20px 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; overflow-y: auto;">
+<sc-for list="{{modal.fields}}" as="f" hint-placeholder-count="6">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; grid-column: {{f.wide}};">{{f.label}}
+<input value="{{f.value}}" onChange="{{f.set}}" placeholder="{{f.hint}}" style="height: 44px; box-sizing: border-box; border: 1px solid #dddddd; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400;">
+</label>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; padding: 16px 24px; border-top: 1px solid #eeeeee;">
+<button type="button" onClick="{{modal.cancel}}" style="height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #6a9dff; background: #ffffff; color: #3347ff; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;">Cancel</button>
+<button type="button" onClick="{{modal.save}}" style="height: 52px; padding: 0 24px; border-radius: 8px; border: 0; background: #3347ff; color: #ffffff; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;">{{modal.saveLabel}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</script>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: [], signed: {}, hidden: {}, wk: 0, days: ['2026-11-25'] };
+  }
+  renderVals() {
+    // Units and aircraft come from the Admin page (kept in this browser); the sample list is used until an admin changes it.
+    const FLEET_SEED = [{"id": "u73", "name": "73rd Phantoms", "color": "green", "types": ["AC-130J Ghostrider"], "tails": [{"tail": "5751", "type": "AC-130J Ghostrider"}, {"tail": "5753", "type": "AC-130J Ghostrider"}, {"tail": "5759", "type": "AC-130J Ghostrider"}, {"tail": "5763", "type": "AC-130J Ghostrider"}, {"tail": "5771", "type": "AC-130J Ghostrider"}, {"tail": "5776", "type": "AC-130J Ghostrider"}, {"tail": "5789", "type": "AC-130J Ghostrider"}, {"tail": "5795", "type": "AC-130J Ghostrider"}, {"tail": "5801", "type": "AC-130J Ghostrider"}, {"tail": "5809", "type": "AC-130J Ghostrider"}, {"tail": "5817", "type": "AC-130J Ghostrider"}, {"tail": "5823", "type": "AC-130J Ghostrider"}, {"tail": "5831", "type": "AC-130J Ghostrider"}, {"tail": "5838", "type": "AC-130J Ghostrider"}, {"tail": "5844", "type": "AC-130J Ghostrider"}, {"tail": "5850", "type": "AC-130J Ghostrider"}]}, {"id": "u150", "name": "150th Tacos", "color": "gold", "types": ["HC-130J", "MC-130J", "HH-60G/W", "CV-22", "C-26"], "tails": [{"tail": "5702", "type": "HC-130J"}, {"tail": "5706", "type": "HC-130J"}, {"tail": "5710", "type": "HC-130J"}, {"tail": "5714", "type": "HC-130J"}, {"tail": "5718", "type": "MC-130J"}, {"tail": "5722", "type": "MC-130J"}, {"tail": "5726", "type": "MC-130J"}, {"tail": "5730", "type": "MC-130J"}, {"tail": "5734", "type": "HH-60G/W"}, {"tail": "5738", "type": "HH-60G/W"}, {"tail": "5742", "type": "HH-60G/W"}, {"tail": "5746", "type": "CV-22"}, {"tail": "5774", "type": "CV-22"}, {"tail": "5778", "type": "CV-22"}, {"tail": "5782", "type": "C-26"}, {"tail": "5786", "type": "C-26"}]}, {"id": "u415", "name": "415th Stalkers", "color": "red", "types": ["HC-130J Combat King II", "MC-130J Commando II"], "tails": [{"tail": "6611", "type": "HC-130J Combat King II"}, {"tail": "6614", "type": "HC-130J Combat King II"}, {"tail": "6618", "type": "HC-130J Combat King II"}, {"tail": "6622", "type": "HC-130J Combat King II"}, {"tail": "6625", "type": "HC-130J Combat King II"}, {"tail": "6629", "type": "MC-130J Commando II"}, {"tail": "6633", "type": "MC-130J Commando II"}, {"tail": "6637", "type": "MC-130J Commando II"}, {"tail": "6640", "type": "MC-130J Commando II"}, {"tail": "6644", "type": "MC-130J Commando II"}]}, {"id": "u71", "name": "71st Ospreys", "color": "darkgold", "types": ["CV-22B Osprey"], "tails": [{"tail": "0041", "type": "CV-22B Osprey"}, {"tail": "0044", "type": "CV-22B Osprey"}, {"tail": "0047", "type": "CV-22B Osprey"}, {"tail": "0051", "type": "CV-22B Osprey"}, {"tail": "0055", "type": "CV-22B Osprey"}, {"tail": "0058", "type": "CV-22B Osprey"}, {"tail": "0062", "type": "CV-22B Osprey"}, {"tail": "0066", "type": "CV-22B Osprey"}, {"tail": "0069", "type": "CV-22B Osprey"}, {"tail": "0073", "type": "CV-22B Osprey"}, {"tail": "0075", "type": "CV-22B Osprey"}, {"tail": "0078", "type": "CV-22B Osprey"}, {"tail": "0081", "type": "CV-22B Osprey"}, {"tail": "0084", "type": "CV-22B Osprey"}, {"tail": "0088", "type": "CV-22B Osprey"}, {"tail": "0091", "type": "CV-22B Osprey"}]}, {"id": "u512b7", "name": "512th Bandit 7", "color": "blue", "types": [], "tails": [{"tail": "3302", "type": ""}, {"tail": "3305", "type": ""}, {"tail": "3309", "type": ""}, {"tail": "3312", "type": ""}, {"tail": "3316", "type": ""}, {"tail": "3320", "type": ""}, {"tail": "3324", "type": ""}, {"tail": "3328", "type": ""}]}, {"id": "u512b6", "name": "512th Bandit 6", "color": "lightblue", "types": ["HH-60W Jolly Green II", "UH-1N Huey"], "tails": [{"tail": "4471", "type": "HH-60W Jolly Green II"}, {"tail": "4474", "type": "HH-60W Jolly Green II"}, {"tail": "4477", "type": "HH-60W Jolly Green II"}, {"tail": "4480", "type": "HH-60W Jolly Green II"}, {"tail": "4482", "type": "HH-60W Jolly Green II"}, {"tail": "4485", "type": "HH-60W Jolly Green II"}, {"tail": "4488", "type": "HH-60W Jolly Green II"}, {"tail": "4490", "type": "HH-60W Jolly Green II"}, {"tail": "4493", "type": "UH-1N Huey"}, {"tail": "4496", "type": "UH-1N Huey"}, {"tail": "4499", "type": "UH-1N Huey"}, {"tail": "4502", "type": "UH-1N Huey"}, {"tail": "4505", "type": "UH-1N Huey"}, {"tail": "4508", "type": "UH-1N Huey"}, {"tail": "4511", "type": "UH-1N Huey"}, {"tail": "4514", "type": "UH-1N Huey"}]}];
+    let FLEET = FLEET_SEED;
+    try { const saved = JSON.parse(window.localStorage.getItem('moc.fleet.v2') || 'null'); if (Array.isArray(saved) && saved.length) FLEET = saved; } catch (err) { FLEET = FLEET_SEED; }
+    const UNIT_COLORS = {"green": ["#3c7d22", "#ffffff", "#b5e6a2"], "gold": ["#ffc000", "#c00000", "#f7d18d"], "red": ["#ff0000", "#ffffff", "#e39d91"], "darkgold": ["#e1a705", "#ffffff", "#f7d18d"], "blue": ["#0038ea", "#ffffff", "#4d93d9"], "lightblue": ["#61cbf3", "#0e2841", "#c0e6f5"], "purple": ["#7030a0", "#ffffff", "#d9c3e9"], "grey": ["#7f7f7f", "#ffffff", "#e7e6e6"]};
+    const UNITS = {};
+    const UNIT_OF = {};
+    const TYPE_OF = {};
+    FLEET.forEach((u) => { UNITS[u.name] = u.tails.map((a) => a.tail); u.tails.forEach((a) => { UNIT_OF[a.tail] = u.name; TYPE_OF[a.tail] = a.type || ''; }); });
+    // Unit-level rows in the workbook use the unit number ("Unit 71"); 512 is Bandit 6's status line.
+    const NUM_UNIT = { '71': 'u71', '73': 'u73', '150': 'u150', '415': 'u415', '512': 'u512b6' };
+    Object.keys(NUM_UNIT).forEach((n) => { const u = FLEET.find((x) => x.id === NUM_UNIT[n]); if (u) { UNIT_OF['Unit ' + n] = u.name; UNIT_OF[n] = u.name; } });
+    const typeOf = (tail) => TYPE_OF[String(tail || '').trim()] || '';
+    const typeShort = (tail) => typeOf(tail).split(' ')[0];
+    // Unit filter: the primary filter on every page. The chosen units carry across pages (kept in this browser).
+    let unitSaved = [];
+    try { unitSaved = JSON.parse(window.localStorage.getItem('moc.units.v2') || '[]'); } catch (err) { unitSaved = []; }
+    const unitIds = this.state.unitIds || unitSaved;
+    const unitSel = FLEET.filter((u) => unitIds.includes(u.id)).map((u) => u.name);
+    const unitOf = (x) => { const s = String(x || '').trim(); const t = s.split(' · ')[0].trim(); return UNIT_OF[t] || UNIT_OF[(s.match(/\b\d{4}\b/) || [''])[0]] || ''; };
+    const inUnit = (x) => unitSel.length === 0 || unitSel.includes(unitOf(x));
+    const setUnits = (names) => { const ids = FLEET.filter((u) => names.includes(u.name)).map((u) => u.id); try { window.localStorage.setItem('moc.units.v2', JSON.stringify(ids)); } catch (err) { /* storage unavailable */ } this.setState({ unitIds: ids }); };
+    const unitChips = ['All Units'].concat(Object.keys(UNITS)).map((u) => {
+      const isAll = u === 'All Units';
+      const on = isAll ? unitSel.length === 0 : unitSel.includes(u);
+      return { text: (on && !isAll ? '✓ ' : '') + u, on, color: on ? '#3347ff' : '#111111', bg: on ? '#e9f2ff' : '#ffffff', border: on ? '2px solid #3347ff' : '1px solid #dddddd',
+        toggle: () => setUnits(isAll ? [] : (on ? unitSel.filter((x) => x !== u) : unitSel.concat([u]))) };
+    });
+    const unitNote = unitSel.length === 0 ? 'Showing all units' : 'Showing ' + unitSel.length + ' of ' + Object.keys(UNITS).length + ' units';
+    // In-page popup: add or edit a record without leaving the page. Saved changes live in state.store[table].
+    const M = this.state.modal || null;
+    const tbl = (name) => (this.state.store || {})[name] || { edits: {}, added: [] };
+    const openModal = (cfg) => this.setState({ modal: cfg });
+    const modal = M ? {
+      open: true,
+      title: M.title,
+      saveLabel: M.saveLabel || 'Save',
+      fields: M.fields.map((f) => ({
+        label: f.label,
+        hint: f.hint || '',
+        wide: f.wide ? 'span 2' : 'span 1',
+        value: M.values[f.key] === undefined ? '' : M.values[f.key],
+        set: (e) => this.setState({ modal: { ...M, values: { ...M.values, [f.key]: e.target.value } } })
+      })),
+      cancel: () => this.setState({ modal: null }),
+      save: () => {
+        const st = this.state.store || {};
+        const t = st[M.table] || { edits: {}, added: [] };
+        const next = (M.key === null || M.key === undefined)
+          ? { ...t, added: [{ ...M.values, _id: 'n' + Date.now() + '-' + t.added.length }].concat(t.added) }
+          : { ...t, edits: { ...t.edits, [M.key]: { ...(t.edits[M.key] || {}), ...M.values } } };
+        this.setState({ modal: null, store: { ...st, [M.table]: next } });
+      }
+    } : { open: false, fields: [] };
+    // Saved records first (newest on top), then the sample data, with any edits merged in.
+    const merged = (name, list, idOf) => {
+      const t = tbl(name);
+      const all = t.added.map((a) => ({ ...a, _new: true })).concat(list.map((x) => ({ ...x, _id: idOf(x) })));
+      return all.map((x) => t.edits[x._id] ? { ...x, ...t.edits[x._id], _edited: true } : x);
+    };
+    const TAG = (x) => x._new ? 'New' : x._edited ? 'Edited' : '';
+    const CODE = { Status: ['STS', '#ffffff', '#3347ff', '#111111'], Tow: ['TOW', '#ffffff', '#162188', '#111111'], Sortie: ['FLY', '#2c6e31', '#bcd682', '#2c6e31'], ETIC: ['ETIC', '#7a5200', '#fff3d6', '#7a5200'], 'Engine Run': ['ENG', '#8a4a00', '#ffe2c4', '#8a4a00'], 'Red Ball': ['RB', '#ffffff', '#c62828', '#111111'], CANN: ['CANN', '#1c3a9e', '#e9f2ff', '#1c3a9e'] };
+    const codeOf = (b) => { const k = Object.keys(CODE).find((x) => x.toLowerCase() === String(b).trim().toLowerCase()) || 'Status'; return { code: CODE[k][0], codeText: CODE[k][1], codeBg: CODE[k][2] }; };
+    const entries = [
+      { id: 1, d: "2026-11-16", block: "Sortie", time: "0933", title: "4471 · Sortie BNDT11 · T/O 0800 · Land 0933", who: "SrA M. Price", signedAt: "16 Nov / 0935" },
+      { id: 2, d: "2026-11-16", block: "Sortie", time: "1126", title: "5706 · Sortie TACO11 · T/O 0905 · Land 1126", who: "A1C R. Diaz", signedAt: "16 Nov / 1128" },
+      { id: 3, d: "2026-11-16", block: "Sortie", time: "1229", title: "5751 · Sortie PHTM11 · T/O 1002 · Land 1229", who: "TSgt K. Owens", signedAt: "16 Nov / 1231" },
+      { id: 4, d: "2026-11-16", block: "Sortie", time: "1306", title: "0041 · Sortie OSPR11 · T/O 1027 · Land 1306", who: "SSgt J. Ramirez", signedAt: "16 Nov / 1308" },
+      { id: 5, d: "2026-11-16", block: "Sortie", time: "1455", title: "4477 · Sortie BNDT12 · T/O 1056 · Land 1455", who: "A1C R. Diaz", signedAt: "16 Nov / 1457" },
+      { id: 6, d: "2026-11-16", block: "Sortie", time: "1604", title: "5759 · Sortie PHTM12 · T/O 1258 · Land 1604", who: "SrA M. Price", signedAt: "16 Nov / 1606" },
+      { id: 7, d: "2026-11-16", block: "Sortie", time: "1701", title: "5702 · Sortie TACO12 · T/O 1401 · Land 1701", who: "Maj T. Cole", signedAt: "16 Nov / 1703" },
+      { id: 8, d: "2026-11-16", block: "Sortie", time: "1758", title: "0051 · Sortie OSPR12 · T/O 1504 · Land 1758", who: "TSgt K. Owens", signedAt: "16 Nov / 1700" },
+      { id: 9, d: "2026-11-17", block: "Sortie", time: "0934", title: "4477 · Sortie BNDT13 · T/O 0801 · Land 0934", who: "SSgt J. Ramirez", signedAt: "17 Nov / 0936" },
+      { id: 10, d: "2026-11-17", block: "Sortie", time: "1127", title: "5710 · Sortie TACO13 · T/O 0855 · Land 1127", who: "TSgt K. Owens", signedAt: "17 Nov / 1129" },
+      { id: 11, d: "2026-11-17", block: "Sortie", time: "1230", title: "5759 · Sortie PHTM13 · T/O 1003 · Land 1230", who: "Maj T. Cole", signedAt: "17 Nov / 1232" },
+      { id: 12, d: "2026-11-17", block: "Sortie", time: "1254", title: "0051 · Sortie OSPR13 · T/O 1028 · Land 1254", who: "A1C R. Diaz", signedAt: "17 Nov / 1256" },
+      { id: 13, d: "2026-11-17", block: "Sortie", time: "1456", title: "4482 · Sortie BNDT14 · T/O 1057 · Land 1456", who: "TSgt K. Owens", signedAt: "17 Nov / 1458" },
+      { id: 14, d: "2026-11-17", block: "Sortie", time: "1605", title: "5771 · Sortie PHTM14 · T/O 1259 · Land 1605", who: "SSgt J. Ramirez", signedAt: "17 Nov / 1607" },
+      { id: 15, d: "2026-11-17", block: "Sortie", time: "1702", title: "5718 · Sortie TACO14 · T/O 1402 · Land 1702", who: "SrA M. Price", signedAt: "17 Nov / 1704" },
+      { id: 16, d: "2026-11-17", block: "Sortie", time: "1759", title: "0058 · Sortie OSPR14 · T/O 1505 · Land 1759", who: "Maj T. Cole", signedAt: "17 Nov / 1701" },
+      { id: 17, d: "2026-11-18", block: "Sortie", time: "0935", title: "4482 · Sortie BNDT15 · T/O 0802 · Land 0935", who: "A1C R. Diaz", signedAt: "18 Nov / 0937" },
+      { id: 18, d: "2026-11-18", block: "Sortie", time: "1128", title: "5718 · Sortie TACO15 · T/O 0856 · Land 1128", who: "Maj T. Cole", signedAt: "18 Nov / 1130" },
+      { id: 19, d: "2026-11-18", block: "Sortie", time: "1231", title: "5771 · Sortie PHTM15 · T/O 1004 · Land 1231", who: "SrA M. Price", signedAt: "18 Nov / 1233" },
+      { id: 20, d: "2026-11-18", block: "Sortie", time: "1255", title: "0058 · Sortie OSPR15 · T/O 1029 · Land 1255", who: "TSgt K. Owens", signedAt: "18 Nov / 1257" },
+      { id: 21, d: "2026-11-18", block: "Sortie", time: "1457", title: "4490 · Sortie BNDT16 · T/O 1058 · Land 1457", who: "Maj T. Cole", signedAt: "18 Nov / 1459" },
+      { id: 22, d: "2026-11-18", block: "Sortie", time: "1606", title: "5795 · Sortie PHTM16 · T/O 1300 · Land 1606", who: "A1C R. Diaz", signedAt: "18 Nov / 1608" },
+      { id: 23, d: "2026-11-18", block: "Sortie", time: "1703", title: "5726 · Sortie TACO16 · T/O 1403 · Land 1703", who: "SSgt J. Ramirez", signedAt: "18 Nov / 1705" },
+      { id: 24, d: "2026-11-18", block: "Sortie", time: "1800", title: "0066 · Sortie OSPR16 · T/O 1455 · Land 1800", who: "SrA M. Price", signedAt: "18 Nov / 1802" },
+      { id: 25, d: "2026-11-19", block: "Sortie", time: "0936", title: "4482 · Sortie BNDT17 · T/O 0803 · Land 0936", who: "TSgt K. Owens", signedAt: "19 Nov / 0938" },
+      { id: 26, d: "2026-11-19", block: "Sortie", time: "1129", title: "5726 · Sortie TACO17 · T/O 0857 · Land 1129", who: "SrA M. Price", signedAt: "19 Nov / 1131" },
+      { id: 27, d: "2026-11-19", block: "Sortie", time: "1232", title: "5753 · Sortie PHTM17 · T/O 1005 · Land 1232", who: "SSgt J. Ramirez", signedAt: "19 Nov / 1234" },
+      { id: 28, d: "2026-11-19", block: "Sortie", time: "1256", title: "0066 · Sortie OSPR17 · T/O 1030 · Land 1256", who: "Maj T. Cole", signedAt: "19 Nov / 1258" },
+      { id: 29, d: "2026-11-19", block: "Sortie", time: "1458", title: "4493 · Sortie BNDT18 · T/O 1059 · Land 1458", who: "SrA M. Price", signedAt: "19 Nov / 1400" },
+      { id: 30, d: "2026-11-19", block: "Sortie", time: "1554", title: "5801 · Sortie PHTM18 · T/O 1301 · Land 1554", who: "TSgt K. Owens", signedAt: "19 Nov / 1556" },
+      { id: 31, d: "2026-11-19", block: "Sortie", time: "1704", title: "5734 · Sortie TACO18 · T/O 1404 · Land 1704", who: "A1C R. Diaz", signedAt: "19 Nov / 1706" },
+      { id: 32, d: "2026-11-19", block: "Sortie", time: "1801", title: "0073 · Sortie OSPR18 · T/O 1456 · Land 1801", who: "SSgt J. Ramirez", signedAt: "19 Nov / 1803" },
+      { id: 33, d: "2026-11-20", block: "Status", time: "0005", title: "5789 · NMCMD · Weight and balance update required", who: "SrA M. Price", signedAt: "20 Nov / 0007" },
+      { id: 34, d: "2026-11-20", block: "Status", time: "0800", title: "5753 · NMCMC · Weight and balance update required", who: "TSgt K. Owens", signedAt: "20 Nov / 0802" },
+      { id: 35, d: "2026-11-20", block: "Sortie", time: "0924", title: "4499 · Sortie BNDT19 · T/O 0804 · Land 0924", who: "Maj T. Cole", signedAt: "20 Nov / 0926" },
+      { id: 36, d: "2026-11-20", block: "Sortie", time: "1130", title: "5734 · Sortie TACO19 · T/O 0858 · Land 1130", who: "SSgt J. Ramirez", signedAt: "20 Nov / 1132" },
+      { id: 37, d: "2026-11-20", block: "Sortie", time: "1233", title: "5817 · Sortie PHTM19 · T/O 0955 · Land 1233", who: "A1C R. Diaz", signedAt: "20 Nov / 1235" },
+      { id: 38, d: "2026-11-20", block: "Sortie", time: "1257", title: "0073 · Sortie OSPR19 · T/O 1031 · Land 1257", who: "SrA M. Price", signedAt: "20 Nov / 1259" },
+      { id: 39, d: "2026-11-20", block: "Sortie", time: "1459", title: "4505 · Sortie BNDT20 · T/O 1100 · Land 1459", who: "SSgt J. Ramirez", signedAt: "20 Nov / 1401" },
+      { id: 40, d: "2026-11-20", block: "Sortie", time: "1555", title: "5831 · Sortie PHTM20 · T/O 1302 · Land 1555", who: "Maj T. Cole", signedAt: "20 Nov / 1557" },
+      { id: 41, d: "2026-11-20", block: "Sortie", time: "1705", title: "5742 · Sortie TACO20 · T/O 1405 · Land 1705", who: "TSgt K. Owens", signedAt: "20 Nov / 1707" },
+      { id: 42, d: "2026-11-20", block: "Sortie", time: "1802", title: "0081 · Sortie OSPR20 · T/O 1457 · Land 1802", who: "A1C R. Diaz", signedAt: "20 Nov / 1804" },
+      { id: 43, d: "2026-11-20", block: "Status", time: "2300", title: "0047 · PMCBF · Top IR/LW sensor fail", who: "SSgt J. Ramirez", signedAt: "20 Nov / 2302" },
+      { id: 44, d: "2026-11-21", block: "Sortie", time: "0936", title: "4505 · Sortie BNDT21 · T/O 0755 · Land 0936", who: "Maj T. Cole", signedAt: "21 Nov / 0938" },
+      { id: 45, d: "2026-11-21", block: "Sortie", time: "1126", title: "5742 · Sortie TACO21 · T/O 0903 · Land 1126", who: "SrA M. Price", signedAt: "21 Nov / 1128" },
+      { id: 46, d: "2026-11-21", block: "Sortie", time: "1234", title: "5831 · Sortie PHTM21 · T/O 0956 · Land 1234", who: "TSgt K. Owens", signedAt: "21 Nov / 1236" },
+      { id: 47, d: "2026-11-21", block: "Sortie", time: "1301", title: "0081 · Sortie OSPR21 · T/O 1029 · Land 1301", who: "A1C R. Diaz", signedAt: "21 Nov / 1303" },
+      { id: 48, d: "2026-11-22", block: "Status", time: "0530", title: "4482 · FMC · Returned to service", who: "TSgt K. Owens", signedAt: "22 Nov / 0532" },
+      { id: 49, d: "2026-11-22", block: "Tow", time: "0915", title: "4496 · Tow to 1001", who: "A1C R. Diaz", signedAt: "22 Nov / 0917" },
+      { id: 50, d: "2026-11-22", block: "Status", time: "0930", title: "4496 · NMCBB · 720-hour inspection in progress", who: "SrA M. Price", signedAt: "22 Nov / 0932" },
+      { id: 51, d: "2026-11-23", block: "Status", time: "0001", title: "4485 · FMC · Post-flight, no discrepancies", who: "A1C R. Diaz", signedAt: "23 Nov / 0003" },
+      { id: 52, d: "2026-11-23", block: "Status", time: "0410", title: "0078 · NMCBB · Phase A inspection", who: "SSgt J. Ramirez", signedAt: "23 Nov / 0412" },
+      { id: 53, d: "2026-11-23", block: "Engine Run", time: "0700", title: "5844 · Engine run · COMP WASH · spot E4", who: "SrA M. Price", signedAt: "23 Nov / 0702" },
+      { id: 54, d: "2026-11-23", block: "Tow", time: "0915", title: "5753 · Tow to E30", who: "A1C R. Diaz", signedAt: "23 Nov / 0917" },
+      { id: 55, d: "2026-11-23", block: "Sortie", time: "0932", title: "4485 · Sortie BNDT22 · T/O 0800 · Land 0932", who: "TSgt K. Owens", signedAt: "23 Nov / 0934" },
+      { id: 56, d: "2026-11-23", block: "Sortie", time: "1125", title: "5746 · Sortie TACO22 · T/O 0905 · Land 1125", who: "SrA M. Price", signedAt: "23 Nov / 1127" },
+      { id: 57, d: "2026-11-23", block: "Sortie", time: "1228", title: "5809 · Sortie PHTM22 · T/O 1002 · Land 1228", who: "SSgt J. Ramirez", signedAt: "23 Nov / 1230" },
+      { id: 58, d: "2026-11-23", block: "Sortie", time: "1300", title: "5844 · Sortie PHTM23 · Cancelled", who: "TSgt K. Owens", signedAt: "23 Nov / 1302" },
+      { id: 59, d: "2026-11-23", block: "Sortie", time: "1305", title: "0084 · Sortie OSPR22 · T/O 1027 · Land 1305", who: "Maj T. Cole", signedAt: "23 Nov / 1307" },
+      { id: 60, d: "2026-11-23", block: "Engine Run", time: "1330", title: "5844 · Engine run · OPS CHK · spot E30", who: "", signedAt: "" },
+      { id: 61, d: "2026-11-23", block: "Red Ball", time: "1410", title: "5809 · Red Ball · PILOT ICS WILL NOT TRANSMIT", who: "SrA M. Price", signedAt: "23 Nov / 1412" },
+      { id: 62, d: "2026-11-23", block: "Sortie", time: "1454", title: "4508 · Sortie BNDT23 · T/O 1056 · Land 1454", who: "SrA M. Price", signedAt: "23 Nov / 1456" },
+      { id: 63, d: "2026-11-23", block: "Tow", time: "1500", title: "5706 · Tow to E24", who: "A1C R. Diaz", signedAt: "23 Nov / 1502" },
+      { id: 64, d: "2026-11-23", block: "Tow", time: "1610", title: "5782 · Tow to E25", who: "SrA M. Price", signedAt: "23 Nov / 1612" },
+      { id: 65, d: "2026-11-23", block: "Sortie", time: "1700", title: "5778 · Sortie TACO23 · T/O 1401 · Land 1700", who: "A1C R. Diaz", signedAt: "23 Nov / 1702" },
+      { id: 66, d: "2026-11-23", block: "Sortie", time: "1757", title: "0091 · Sortie OSPR23 · T/O 1504 · Land 1757", who: "SSgt J. Ramirez", signedAt: "23 Nov / 1759" },
+      { id: 67, d: "2026-11-23", block: "ETIC", time: "1800", title: "5844 · ETIC 1800 → 2300", who: "TSgt K. Owens", signedAt: "23 Nov / 1802" },
+      { id: 68, d: "2026-11-23", block: "Status", time: "1940", title: "5706 · NMCSE · ECBU #9 req's R2 (supply)", who: "TSgt K. Owens", signedAt: "23 Nov / 1942" },
+      { id: 69, d: "2026-11-23", block: "Status", time: "2010", title: "Unit 71 · Status line (X) · as of 2010", who: "Maj T. Cole", signedAt: "23 Nov / 2012" },
+      { id: 70, d: "2026-11-24", block: "Tow", time: "0700", title: "4485 · Tow to E9", who: "A1C R. Diaz", signedAt: "24 Nov / 0702" },
+      { id: 71, d: "2026-11-24", block: "Status", time: "0816", title: "5782 · NMCMC · #2 engine removal for mount cone and truss mount inspection", who: "SrA M. Price", signedAt: "24 Nov / 0818" },
+      { id: 72, d: "2026-11-24", block: "CANN", time: "0900", title: "0078 · CANN from 4496 · SFI DISPLAY · auth 593-113", who: "SSgt J. Ramirez", signedAt: "24 Nov / 0902" },
+      { id: 73, d: "2026-11-24", block: "Status", time: "0925", title: "5809 · PMCMG · VHF #2 reads invalid CIK on power-on", who: "SSgt J. Ramirez", signedAt: "24 Nov / 0927" },
+      { id: 74, d: "2026-11-24", block: "Sortie", time: "0933", title: "4511 · Sortie BNDT24 · T/O 0801 · Land 0933", who: "Maj T. Cole", signedAt: "24 Nov / 0935" },
+      { id: 75, d: "2026-11-24", block: "Tow", time: "1030", title: "4482 · Fuel 5K at E6", who: "SrA M. Price", signedAt: "24 Nov / 1032" },
+      { id: 76, d: "2026-11-24", block: "CANN", time: "1047", title: "5706 · CANN from 5782 · LH HPDU #1 · auth 593-114", who: "TSgt K. Owens", signedAt: "24 Nov / 1049" },
+      { id: 77, d: "2026-11-24", block: "Sortie", time: "1126", title: "5778 · Sortie TACO24 · T/O 0855 · Land 1126", who: "SSgt J. Ramirez", signedAt: "24 Nov / 1128" },
+      { id: 78, d: "2026-11-24", block: "Sortie", time: "1229", title: "5844 · Sortie PHTM24 · T/O 1003 · Land 1229", who: "A1C R. Diaz", signedAt: "24 Nov / 1231" },
+      { id: 79, d: "2026-11-24", block: "Red Ball", time: "1230", title: "5782 · Red Ball · LEFT SUCTION LIFT PUMP FAILED TO TEST", who: "SrA M. Price", signedAt: "24 Nov / 1232" },
+      { id: 80, d: "2026-11-24", block: "Engine Run", time: "1300", title: "5753 · Engine run · MX OPS CHK · spot E26", who: "SrA M. Price", signedAt: "24 Nov / 1302" },
+      { id: 81, d: "2026-11-24", block: "Sortie", time: "1306", title: "0091 · Sortie OSPR24 · T/O 1028 · Land 1306", who: "SrA M. Price", signedAt: "24 Nov / 1308" },
+      { id: 82, d: "2026-11-24", block: "Sortie", time: "1455", title: "4471 · Sortie BNDT25 · T/O 1057 · Land 1455", who: "SSgt J. Ramirez", signedAt: "24 Nov / 1457" },
+      { id: 83, d: "2026-11-24", block: "Sortie", time: "1604", title: "5809 · Sortie PHTM25 · T/O 1259 · Land 1604", who: "Maj T. Cole", signedAt: "24 Nov / 1606" },
+      { id: 84, d: "2026-11-24", block: "Sortie", time: "1701", title: "5702 · Sortie TACO25 · T/O 1402 · Land 1701", who: "TSgt K. Owens", signedAt: "24 Nov / 1703" },
+      { id: 85, d: "2026-11-24", block: "Sortie", time: "1758", title: "0044 · Sortie OSPR25 · T/O 1505 · Land 1758", who: "A1C R. Diaz", signedAt: "24 Nov / 1700" },
+      { id: 86, d: "2026-11-24", block: "Status", time: "2015", title: "Unit 73 · Status line (X) · as of 2015", who: "Maj T. Cole", signedAt: "24 Nov / 2017" },
+      { id: 87, d: "2026-11-24", block: "ETIC", time: "2300", title: "5789 · ETIC 2300 → 0300 +1", who: "Maj T. Cole", signedAt: "24 Nov / 2302" },
+      { id: 88, d: "2026-11-25", block: "Status", time: "0530", title: "5844 · PMCBF · Weapons pylons removed", who: "Maj T. Cole", signedAt: "25 Nov / 0532" },
+      { id: 89, d: "2026-11-25", block: "Status", time: "0600", title: "Unit 512 · Status line (X) · as of 0600", who: "Maj T. Cole", signedAt: "25 Nov / 0602" },
+      { id: 90, d: "2026-11-25", block: "Tow", time: "0640", title: "5809 · Fuel 20K at E34", who: "TSgt K. Owens", signedAt: "25 Nov / 0642" },
+      { id: 91, d: "2026-11-25", block: "Engine Run", time: "0700", title: "5789 · Engine run · OPS CHK · spot E28", who: "SrA M. Price", signedAt: "25 Nov / 0702" },
+      { id: 92, d: "2026-11-25", block: "Sortie", time: "0934", title: "4485 · Sortie BNDT26 · T/O 0802 · Land 0934", who: "TSgt K. Owens", signedAt: "25 Nov / 0936" },
+      { id: 93, d: "2026-11-25", block: "Red Ball", time: "1019", title: "0078 · Red Ball · #1 ENG BEEPS LOW AT 93/98% NF", who: "SrA M. Price", signedAt: "25 Nov / 1021" },
+      { id: 94, d: "2026-11-25", block: "ETIC", time: "1045", title: "5753 · ETIC 1200 → 1300", who: "SSgt J. Ramirez", signedAt: "25 Nov / 1047" },
+      { id: 95, d: "2026-11-25", block: "Tow", time: "1110", title: "5844 · Tow to E29", who: "A1C R. Diaz", signedAt: "25 Nov / 1112" },
+      { id: 96, d: "2026-11-25", block: "Sortie", time: "1127", title: "5702 · Sortie TACO26 · T/O 0856 · Land 1127", who: "A1C R. Diaz", signedAt: "25 Nov / 1129" },
+      { id: 97, d: "2026-11-25", block: "Status", time: "1133", title: "5753 · NMCMC · Weight and balance update required", who: "SSgt J. Ramirez", signedAt: "25 Nov / 1135" },
+      { id: 98, d: "2026-11-25", block: "Sortie", time: "1230", title: "5838 · Sortie PHTM26 · T/O 1004 · Land 1230", who: "TSgt K. Owens", signedAt: "25 Nov / 1232" },
+      { id: 99, d: "2026-11-25", block: "Sortie", time: "1254", title: "0044 · Sortie OSPR26 · T/O 1029 · Land 1254", who: "SSgt J. Ramirez", signedAt: "25 Nov / 1256" },
+      { id: 100, d: "2026-11-25", block: "CANN", time: "1300", title: "5753 · CANN from 5844 · ECBU · auth 593-117", who: "", signedAt: "" },
+      { id: 101, d: "2026-11-25", block: "Sortie", time: "1300", title: "5809 · Sortie PHTM27 · Scheduled T/O 1300", who: "", signedAt: "" },
+      { id: 102, d: "2026-11-25", block: "Sortie", time: "1400", title: "5718 · Sortie TACO27 · T/O 1403 · Airborne", who: "", signedAt: "" },
+      { id: 103, d: "2026-11-25", block: "Red Ball", time: "1403", title: "4485 · Red Ball · RED DAMPER L/O/O/L", who: "A1C R. Diaz", signedAt: "25 Nov / 1405" },
+      { id: 104, d: "2026-11-25", block: "Sortie", time: "1456", title: "4471 · Sortie BNDT27 · T/O 1058 · Land 1456", who: "A1C R. Diaz", signedAt: "25 Nov / 1458" },
+      { id: 105, d: "2026-11-25", block: "Sortie", time: "1500", title: "0058 · Sortie OSPR27 · T/O 1455 · Airborne", who: "", signedAt: "" },
+      { id: 106, d: "2026-11-16", block: "Sortie", time: "1057", title: "6611 · Sortie STLK11 · T/O 0828 · Land 1057", who: "Maj T. Cole", signedAt: "16 Nov / 1059" },
+      { id: 107, d: "2026-11-16", block: "Sortie", time: "1058", title: "3302 · Sortie BAND11 · T/O 0929 · Land 1058", who: "TSgt K. Owens", signedAt: "16 Nov / 1100" },
+      { id: 108, d: "2026-11-16", block: "Sortie", time: "1628", title: "6614 · Sortie STLK12 · T/O 1329 · Land 1628", who: "TSgt K. Owens", signedAt: "16 Nov / 1630" },
+      { id: 109, d: "2026-11-16", block: "Sortie", time: "1629", title: "3312 · Sortie BAND12 · T/O 1500 · Land 1629", who: "SrA M. Price", signedAt: "16 Nov / 1631" },
+      { id: 110, d: "2026-11-17", block: "Sortie", time: "1059", title: "6625 · Sortie STLK13 · T/O 0830 · Land 1059", who: "SrA M. Price", signedAt: "17 Nov / 1101" },
+      { id: 111, d: "2026-11-17", block: "Sortie", time: "1100", title: "3316 · Sortie BAND13 · T/O 0931 · Land 1100", who: "A1C R. Diaz", signedAt: "17 Nov / 1102" },
+      { id: 112, d: "2026-11-17", block: "Sortie", time: "1630", title: "6618 · Sortie STLK14 · T/O 1331 · Land 1630", who: "A1C R. Diaz", signedAt: "17 Nov / 1632" },
+      { id: 113, d: "2026-11-17", block: "Sortie", time: "1631", title: "3320 · Sortie BAND14 · T/O 1502 · Land 1631", who: "SSgt J. Ramirez", signedAt: "17 Nov / 1633" },
+      { id: 114, d: "2026-11-18", block: "Sortie", time: "1101", title: "6611 · Sortie STLK15 · T/O 0832 · Land 1101", who: "SSgt J. Ramirez", signedAt: "18 Nov / 1103" },
+      { id: 115, d: "2026-11-18", block: "Sortie", time: "1102", title: "3320 · Sortie BAND15 · T/O 0928 · Land 1102", who: "Maj T. Cole", signedAt: "18 Nov / 1104" },
+      { id: 116, d: "2026-11-18", block: "Sortie", time: "1632", title: "6637 · Sortie STLK16 · T/O 1328 · Land 1632", who: "Maj T. Cole", signedAt: "18 Nov / 1634" },
+      { id: 117, d: "2026-11-18", block: "Sortie", time: "1633", title: "3328 · Sortie BAND16 · T/O 1459 · Land 1633", who: "TSgt K. Owens", signedAt: "18 Nov / 1635" },
+      { id: 118, d: "2026-11-19", block: "Sortie", time: "1057", title: "3302 · Sortie BAND17 · T/O 0930 · Land 1057", who: "SrA M. Price", signedAt: "19 Nov / 1059" },
+      { id: 119, d: "2026-11-19", block: "Sortie", time: "1103", title: "6618 · Sortie STLK17 · T/O 0829 · Land 1103", who: "TSgt K. Owens", signedAt: "19 Nov / 1105" },
+      { id: 120, d: "2026-11-19", block: "Sortie", time: "1627", title: "6644 · Sortie STLK18 · T/O 1330 · Land 1627", who: "SrA M. Price", signedAt: "19 Nov / 1629" },
+      { id: 121, d: "2026-11-19", block: "Sortie", time: "1628", title: "3312 · Sortie BAND18 · T/O 1501 · Land 1628", who: "A1C R. Diaz", signedAt: "19 Nov / 1630" },
+      { id: 122, d: "2026-11-20", block: "Status", time: "0800", title: "6622 · NMCMC · Aircraft being modified for link 16", who: "Maj T. Cole", signedAt: "20 Nov / 0802" },
+      { id: 123, d: "2026-11-20", block: "Sortie", time: "1058", title: "6644 · Sortie STLK19 · T/O 0831 · Land 1058", who: "A1C R. Diaz", signedAt: "20 Nov / 1100" },
+      { id: 124, d: "2026-11-20", block: "Sortie", time: "1059", title: "3316 · Sortie BAND19 · T/O 0932 · Land 1059", who: "SSgt J. Ramirez", signedAt: "20 Nov / 1101" },
+      { id: 125, d: "2026-11-20", block: "Sortie", time: "1629", title: "6633 · Sortie STLK20 · T/O 1332 · Land 1629", who: "SSgt J. Ramirez", signedAt: "20 Nov / 1631" },
+      { id: 126, d: "2026-11-20", block: "Sortie", time: "1630", title: "3324 · Sortie BAND20 · T/O 1458 · Land 1630", who: "Maj T. Cole", signedAt: "20 Nov / 1632" },
+      { id: 127, d: "2026-11-20", block: "Status", time: "2340", title: "6629 · NMCSE · Pressurization does not work in auto or no press", who: "TSgt K. Owens", signedAt: "20 Nov / 2342" },
+      { id: 128, d: "2026-11-21", block: "Status", time: "0900", title: "3305 · NMCBB · B phase inspection due", who: "Maj T. Cole", signedAt: "21 Nov / 0902" },
+      { id: 129, d: "2026-11-21", block: "Tow", time: "1030", title: "3305 · Tow to phase dock H2", who: "TSgt K. Owens", signedAt: "21 Nov / 1032" },
+      { id: 130, d: "2026-11-21", block: "Sortie", time: "1100", title: "6637 · Sortie STLK21 · T/O 0828 · Land 1100", who: "Maj T. Cole", signedAt: "21 Nov / 1102" },
+      { id: 131, d: "2026-11-21", block: "Sortie", time: "1101", title: "3328 · Sortie BAND21 · T/O 0929 · Land 1101", who: "TSgt K. Owens", signedAt: "21 Nov / 1103" },
+      { id: 132, d: "2026-11-21", block: "Sortie", time: "1631", title: "6640 · Sortie STLK22 · T/O 1329 · Land 1631", who: "TSgt K. Owens", signedAt: "21 Nov / 1633" },
+      { id: 133, d: "2026-11-21", block: "Sortie", time: "1632", title: "3312 · Sortie BAND22 · T/O 1500 · Land 1632", who: "SrA M. Price", signedAt: "21 Nov / 1634" },
+      { id: 134, d: "2026-11-22", block: "Status", time: "1040", title: "6611 · NMCMA · B1 check", who: "TSgt K. Owens", signedAt: "22 Nov / 1042" },
+      { id: 135, d: "2026-11-23", block: "Status", time: "0800", title: "6618 · NMCMC · Tcto 592 req depop", who: "SrA M. Price", signedAt: "23 Nov / 0802" },
+      { id: 136, d: "2026-11-23", block: "Tow", time: "0840", title: "6633 · Tow to F7", who: "A1C R. Diaz", signedAt: "23 Nov / 0842" },
+      { id: 137, d: "2026-11-23", block: "Red Ball", time: "1015", title: "6640 · Red Ball · #3 ENG CHIP LIGHT ON TAXI", who: "SrA M. Price", signedAt: "23 Nov / 1017" },
+      { id: 138, d: "2026-11-23", block: "Status", time: "1100", title: "6625 · PMCSH · Aaq-24 laircm deactivated for flight", who: "A1C R. Diaz", signedAt: "23 Nov / 1102" },
+      { id: 139, d: "2026-11-23", block: "Sortie", time: "1102", title: "6614 · Sortie STLK23 · T/O 0830 · Land 1102", who: "SrA M. Price", signedAt: "23 Nov / 1104" },
+      { id: 140, d: "2026-11-23", block: "Sortie", time: "1103", title: "3312 · Sortie BAND23 · T/O 0931 · Land 1103", who: "A1C R. Diaz", signedAt: "23 Nov / 1105" },
+      { id: 141, d: "2026-11-23", block: "Sortie", time: "1627", title: "3316 · Sortie BAND24 · T/O 1502 · Land 1627", who: "SSgt J. Ramirez", signedAt: "23 Nov / 1629" },
+      { id: 142, d: "2026-11-23", block: "Sortie", time: "1633", title: "6633 · Sortie STLK24 · T/O 1331 · Land 1633", who: "A1C R. Diaz", signedAt: "23 Nov / 1635" },
+      { id: 143, d: "2026-11-23", block: "Sortie", time: "1827", title: "6637 · Sortie STLK25 · T/O 1702 · Land 1827", who: "SSgt J. Ramirez", signedAt: "23 Nov / 1829" },
+      { id: 144, d: "2026-11-24", block: "Engine Run", time: "0800", title: "0081 · Engine run · COMP WASH · spot E1", who: "A1C R. Diaz", signedAt: "24 Nov / 0802" },
+      { id: 145, d: "2026-11-24", block: "ETIC", time: "0900", title: "6618 · ETIC 1800 → 2300 +6", who: "Maj T. Cole", signedAt: "24 Nov / 0902" },
+      { id: 146, d: "2026-11-24", block: "Red Ball", time: "0945", title: "3316 · Red Ball · RESCUE HOIST CABLE FRAYED", who: "A1C R. Diaz", signedAt: "24 Nov / 0947" },
+      { id: 147, d: "2026-11-24", block: "Sortie", time: "1058", title: "6640 · Sortie STLK26 · T/O 0828 · Land 1058", who: "Maj T. Cole", signedAt: "24 Nov / 1100" },
+      { id: 148, d: "2026-11-24", block: "Sortie", time: "1058", title: "3302 · Sortie BAND25 · T/O 0928 · Land 1058", who: "Maj T. Cole", signedAt: "24 Nov / 1100" },
+      { id: 149, d: "2026-11-24", block: "Status", time: "1130", title: "6614 · PMCSH · Ecbu #12 req's r2, tailoff 3600ns", who: "SSgt J. Ramirez", signedAt: "24 Nov / 1132" },
+      { id: 150, d: "2026-11-24", block: "Engine Run", time: "1330", title: "6633 · Engine run · OPS CHK · spot F7", who: "SrA M. Price", signedAt: "24 Nov / 1332" },
+      { id: 151, d: "2026-11-24", block: "Tow", time: "1400", title: "3312 · Tow to H4", who: "A1C R. Diaz", signedAt: "24 Nov / 1402" },
+      { id: 152, d: "2026-11-24", block: "Status", time: "1440", title: "3309 · NMCMA · #2 eng inlet removed to fom", who: "A1C R. Diaz", signedAt: "24 Nov / 1442" },
+      { id: 153, d: "2026-11-24", block: "CANN", time: "1610", title: "6637 · CANN from 6622 · NIU · auth 593-115", who: "TSgt K. Owens", signedAt: "24 Nov / 1612" },
+      { id: 154, d: "2026-11-24", block: "Sortie", time: "1629", title: "3324 · Sortie BAND26 · T/O 1459 · Land 1629", who: "TSgt K. Owens", signedAt: "24 Nov / 1631" },
+      { id: 155, d: "2026-11-24", block: "Status", time: "1950", title: "3302 · NMCMC · \"r/b\" torque split 5% flat pitch", who: "SrA M. Price", signedAt: "24 Nov / 1952" },
+      { id: 156, d: "2026-11-24", block: "ETIC", time: "2200", title: "3302 · ETIC 1200 → 1801 +2", who: "TSgt K. Owens", signedAt: "24 Nov / 2202" },
+      { id: 157, d: "2026-11-24", block: "Status", time: "2242", title: "6637 · PMCMG · Prd eng 1 niu fail", who: "SSgt J. Ramirez", signedAt: "24 Nov / 2244" },
+      { id: 158, d: "2026-11-25", block: "Status", time: "0715", title: "3328 · PMCMG · Radar altimeter intermittent", who: "TSgt K. Owens", signedAt: "25 Nov / 0717" },
+      { id: 159, d: "2026-11-25", block: "Tow", time: "0715", title: "6640 · Fuel 15K at F9", who: "SrA M. Price", signedAt: "25 Nov / 0717" },
+      { id: 160, d: "2026-11-25", block: "Engine Run", time: "0830", title: "3312 · Engine run · MX OPS CHK · spot H4", who: "SSgt J. Ramirez", signedAt: "25 Nov / 0832" },
+      { id: 161, d: "2026-11-25", block: "Sortie", time: "1059", title: "6640 · Sortie STLK27 · T/O 0829 · Land 1059", who: "TSgt K. Owens", signedAt: "25 Nov / 1101" },
+      { id: 162, d: "2026-11-25", block: "Sortie", time: "1100", title: "3316 · Sortie BAND27 · T/O 0930 · Land 1100", who: "SrA M. Price", signedAt: "25 Nov / 1102" },
+      { id: 163, d: "2026-11-25", block: "Engine Run", time: "1100", title: "5742 · Engine run · OPS CHK · spot E26", who: "TSgt K. Owens", signedAt: "25 Nov / 1102" },
+      { id: 164, d: "2026-11-25", block: "CANN", time: "1210", title: "3302 · CANN from 3305 · TORQUE SENSOR · auth 593-118", who: "", signedAt: "" },
+      { id: 165, d: "2026-11-25", block: "Sortie", time: "1330", title: "6614 · Sortie STLK28 · Scheduled T/O 1330", who: "", signedAt: "" },
+      { id: 166, d: "2026-11-25", block: "Sortie", time: "1500", title: "3328 · Sortie BAND28 · Scheduled T/O 1500", who: "", signedAt: "" }
+    ];
+    entries.forEach((e) => { if (!e.d) e.d = '2026-11-25'; });
+    // One sign-off per entry: the person who saves and signs it. Edited entries are re-signed by the editor.
+    const all = merged('daily', entries, (e) => e.id).map((e) => e._edited ? { ...e, block: Object.keys(CODE).find((x) => x.toLowerCase() === String(e.block).trim().toLowerCase()) || 'Status', who: 'Maj T. Cole', signedAt: '25 Nov / 1530' } : e);
+    const FIELDS = [
+      { key: 'time', label: 'Time (HHMM)', hint: '1045' },
+      { key: 'block', label: 'Type', hint: 'Status, Tow, Sortie, ETIC, Engine Run, Red Ball or CANN' },
+      { key: 'title', label: 'Details', hint: 'Tail · status · remarks', wide: true }
+    ];
+    const editOf = (e) => () => openModal({ title: 'Edit Log Entry · ' + e.time, table: 'daily', key: e._id, fields: FIELDS, values: { time: e.time, block: e.block, title: e.title, _rev: Date.now() }, saveLabel: 'Save Changes' });
+    const sel = this.state.sel || [];
+    const mkChips = (opts) => ['All'].concat(opts).map((l) => {
+      const on = l === 'All' ? sel.length === 0 : sel.includes(l);
+      return {
+        text: (on && l !== 'All' ? '✓ ' : '') + l, on,
+        color: CODE[l] ? CODE[l][1] : (on ? '#3347ff' : '#111111'),
+        bg: CODE[l] ? CODE[l][2] : (on ? '#e9f2ff' : '#ffffff'),
+        border: CODE[l] ? (on ? '2px solid ' + CODE[l][3] : '2px solid ' + CODE[l][2]) : (on ? '2px solid #3347ff' : '1px solid #dddddd'),
+        toggle: () => this.setState({ sel: l === 'All' ? [] : (on ? sel.filter((x) => x !== l) : sel.concat([l])) })
+      };
+    });
+    const countFor = (id) => all.filter((e) => e.d === id && inUnit(e.title)).length;
+    // Week strip (weeks start Monday; "today" in this mockup is Wed 25 Nov 2026).
+    const TODAY = '2026-11-25';
+    const isoOf = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const DOWS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const wk = this.state.wk || 0;
+    const wStart = new Date(2026, 10, 23 + 7 * wk);
+    const selDays = this.state.days || [TODAY];
+    const weekIds = [];
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(wStart.getFullYear(), wStart.getMonth(), wStart.getDate() + i);
+      const id = isoOf(d);
+      const on = selDays.includes(id);
+      weekIds.push({ id, d });
+      days.push({
+        on, check: on ? '✓ ' : '',
+        dow: DOWS[d.getDay()] + (id === TODAY ? ' · today' : ''),
+        date: d.getDate() + ' ' + MONS[d.getMonth()],
+        count: countFor(id),
+        bg: on ? '#e9f2ff' : '#ffffff',
+        border: on ? '2px solid #3347ff' : '1px solid #dddddd',
+        labelColor: on ? '#3347ff' : '#666666',
+        pick: () => this.setState({ days: on ? (selDays.length > 1 ? selDays.filter((x) => x !== id) : selDays) : selDays.concat([id]) })
+      });
+    }
+    const wEnd = new Date(wStart.getFullYear(), wStart.getMonth(), wStart.getDate() + 6);
+    const allWeek = weekIds.every((x) => selDays.includes(x.id));
+    const shownDays = weekIds.filter((x) => selDays.includes(x.id)).slice().reverse();
+    const dayLabel = (x) => DOWS[x.d.getDay()] + ' ' + x.d.getDate() + ' ' + MONS[x.d.getMonth()] + ' 2026' + (x.id === TODAY ? ' · Today' : '');
+    const sameDay = (off) => isoOf(new Date(2026, 10, 25 + 7 * off));
+    const dayVals = {
+      days,
+      daysSummary: allWeek ? 'whole week' : (shownDays.length + (shownDays.length === 1 ? ' day' : ' days') + ' selected'),
+      weekBtn: { text: (allWeek ? '✓ ' : '') + 'Whole Week', color: allWeek ? '#3347ff' : '#111111', bg: allWeek ? '#e9f2ff' : '#ffffff', border: allWeek ? '2px solid #3347ff' : '1px solid #dddddd' },
+      pickWeek: () => this.setState({ days: allWeek ? [TODAY] : weekIds.map((x) => x.id) }),
+      pickToday: () => this.setState({ wk: 0, days: [TODAY] }),
+      prevWeek: () => this.setState({ wk: wk - 1, days: [sameDay(wk - 1)] }),
+      nextWeek: () => this.setState({ wk: wk + 1, days: [sameDay(wk + 1)] }),
+      thisWeek: () => this.setState({ wk: 0, days: [TODAY] }),
+      offWeek: wk !== 0,
+      weekLabel: wStart.getDate() + ' ' + MONS[wStart.getMonth()] + ' – ' + wEnd.getDate() + ' ' + MONS[wEnd.getMonth()] + ' 2026'
+    };
+    const hidden = this.state.hidden || {};
+    const rowOf = (e) => {
+        return {
+          ...codeOf(e.block),
+          title: e.title,
+          caption: e.block + ' · ' + e.time + ' · ' + (e.who ? e.who : 'not signed yet'),
+          trailing: !e.who ? 'UNSIGNED' : (e._edited ? '✓ EDITED · SIGNED' : '✓ SIGNED'),
+          edit: editOf(e),
+          isDate: false, isRow: true
+        };
+      };
+    const order = this.state.order || 'time';
+    const orderOpts = [['time', 'Chronological'], ['ac', 'By Aircraft']].map((o) => ({ label: o[1], on: o[0] === order, color: o[0] === order ? '#ffffff' : '#3347ff', bg: o[0] === order ? '#3347ff' : 'transparent', pick: () => this.setState({ order: o[0] }) }));
+    const log = [];
+    let logCount = 0;
+    shownDays.forEach((x) => {
+      const items = all.filter((e) => e.d === x.id && inUnit(e.title) && (sel.length === 0 || sel.includes(e.block))).sort((a, b) => b.time.localeCompare(a.time));
+      const off = !!hidden['day:' + x.id];
+      logCount += items.length;
+      log.push({
+        isDate: true, isRow: false,
+        label: dayLabel(x),
+        labelColor: x.id === TODAY ? '#3347ff' : '#111111',
+        summary: items.length + (items.length === 1 ? ' entry' : ' entries') + (off ? ' · hidden' : ''),
+        open: !off, rot: off ? 'rotate(-90deg)' : 'none',
+        toggle: () => this.setState({ hidden: { ...hidden, ['day:' + x.id]: !off } })
+      });
+      if (off) return;
+      if (order === 'ac') {
+        // By aircraft: tail is the first part of each entry ("5809 · ..."); day-level system entries go last.
+        const tailOf = (e) => { const t = String(e.title).split(' · ')[0].trim(); return /^\d{4}$/.test(t) ? t : 'Day / unit entries'; };
+        const tails = [...new Set(items.map(tailOf))].sort((a, b) => (/^\d/.test(b) - /^\d/.test(a)) || a.localeCompare(b));
+        tails.forEach((t) => {
+          const mine = items.filter((e) => tailOf(e) === t);
+          log.push({ isDate: false, isRow: false, isAc: true, tail: t, acFont: /^\d/.test(t) ? "ui-monospace, 'SF Mono', Menlo, Consolas, monospace" : 'inherit', acSummary: mine.length + (mine.length === 1 ? ' entry' : ' entries') });
+          mine.forEach((e) => log.push(rowOf(e)));
+        });
+      } else {
+        items.forEach((e) => log.push(rowOf(e)));
+      }
+    });
+    const secOf = (key, n, one, many) => {
+      const off = !!hidden[key];
+      return {
+        open: !off,
+        rot: off ? 'rotate(-90deg)' : 'none',
+        summary: n + ' ' + (n === 1 ? one : many) + (off ? ' · hidden' : ''),
+        toggle: () => this.setState({ hidden: { ...hidden, [key]: !off } })
+      };
+    };
+    return {
+      unitChips, unitNote,
+      modal,
+      orderOpts,
+      logTitle: order === 'ac' ? 'Log · by aircraft, newest day first' : 'Log · newest first',
+      logSec: secOf('log', logCount, 'entry', 'entries'),
+      ...dayVals,
+      log,
+      total: all.length,
+      chipList: mkChips(['Status', 'Tow', 'Sortie', 'ETIC', 'Engine Run', 'Red Ball', 'CANN'])
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Ops Center · Admin · Units and aircraft</title>
+<link rel="icon" href="sctech-logo.png">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="bundle.css">
+<script src="react.production.min.js"></script>
+<script src="react-dom.production.min.js"></script>
+<script src="bundle.js"></script>
+<script src="dc-lite.js" defer></script>
+</head>
+<body>
+<div id="dc-root"></div>
+<script type="text/x-dc-template">
+<helmet>
+<style>
+body{margin:0}
+a{color:#2b39cd}a:hover{color:#162188}
+</style>
+</helmet>
+<div style="position: relative; min-height: 1180px; background: #f0f0f0; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Roboto, system-ui, sans-serif; color: #111111;">
+<header style="background: #3347ff; color: #ffffff; min-height: 72px; display: flex; flex-wrap: nowrap; align-items: center; gap: 20px; padding: 4px 24px; box-sizing: border-box; overflow-x: auto;">
+<span style="display: inline-flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; flex-shrink: 0;"><img src="sctech-logo.png" alt="SC Tech" style="height: 64px; width: auto; border-radius: 10px; display: block;"><span style="max-width: 72px; line-height: 1.2; text-align: center; padding: 5px 10px; border: 2px solid #ffce4f; border-radius: 8px;">Mission Ops Center</span></span>
+<nav style="display: flex; flex-wrap: nowrap; gap: 4px; flex: 1 0 auto; white-space: nowrap;" aria-label="Main">
+<a href="StatusBoard.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px;">Status</a>
+<a href="DailyLog.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px;">Log</a>
+<a href="ETICs.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px;">ETICs</a>
+<a href="FlyingSchedule.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px;"><span style="display: inline-block; text-align: center; line-height: 1.2; vertical-align: middle;">Sortie<br>Schedule</span></a>
+<a href="CannBall.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px;"><span style="display: inline-block; text-align: center; line-height: 1.2; vertical-align: middle;">CANN /<br>Red Ball</span></a>
+<a href="EngJoap.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px;">ENG-JOAP</a>
+<a href="Admin.html" style="color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 12px; border-radius: 8px; background: #2b39cd;">Admin</a>
+</nav>
+<span aria-hidden="true" style="margin-left: auto; width: 1px; height: 36px; flex-shrink: 0; background: #ffffff; opacity: 0.6;"></span>
+<span style="display: flex; flex-direction: column; align-items: flex-start; white-space: nowrap; font-size: 13.5px; line-height: 1.3; flex-shrink: 0;"><span style="font-weight: 600;">Maj T. Cole</span><span>Admin · Signed in</span><a href="StatusBoard.html" title="Sign-in and sign-out are not part of this prototype" style="color: #ffffff; font-weight: 600;">Sign Out</a></span>
+</header>
+<main style="max-width: 1392px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;">
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h1 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600;">Units and Aircraft</h1>
+<span style="font-size: 13.5px; color: #666666;">Admin · the units on base, their aircraft types and the aircraft assigned to each · {{totalLine}}</span>
+</div>
+<button type="button" onClick="{{askReset}}" style="height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #6a9dff; background: #ffffff; color: #3347ff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;">Reset to Sample List</button>
+</div>
+
+<x-import component-from-global-scope="SCTechDesignSystem_9f6dac.AlertBanner" kind="info" title="Admin only · changes apply on every page" detail="The Unit filter, the unit groups on the Status page (board and report), and the aircraft types and units shown on the ETICs, Sortie Schedule and Aircraft History pages all come from this list. Other users see the list but cannot change it."></x-import>
+
+<sc-if value="{{msg.show}}" hint-placeholder-val="{{false}}">
+<div role="status" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; border-radius: 10px; background: {{msg.bg}}; color: {{msg.color}}; font-size: 15px; font-weight: 600;">
+<span>{{msg.text}}</span>
+<button type="button" onClick="{{msg.close}}" aria-label="Dismiss message" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; color: {{msg.color}};">✕</button>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;">
+
+<aside style="flex: 0 1 340px; min-width: 280px; background: #ffffff; border-radius: 10px; display: flex; flex-direction: column;">
+<span style="padding: 16px 18px 8px; font-size: 13px; font-weight: 600; color: #3347ff; text-transform: uppercase;">Units on Base · {{unitCount}}</span>
+<sc-for list="{{unitList}}" as="u" hint-placeholder-count="6">
+<button type="button" aria-pressed="{{u.on}}" onClick="{{u.pick}}" style="text-align: left; border: 0; border-top: 1px solid #f3f3f3; border-left: 4px solid {{u.edge}}; padding: 12px 18px 12px 14px; min-height: 64px; font: inherit; cursor: pointer; display: flex; align-items: center; gap: 12px; background: {{u.bg}};">
+<span aria-hidden="true" style="flex: 0 0 auto; width: 14px; height: 36px; border-radius: 3px; background: {{u.swatch}};"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<span style="font-size: 15px; font-weight: 600; color: #111111;">{{u.name}}</span>
+<span style="font-size: 13.5px; color: #666666;">{{u.caption}}</span>
+</span>
+</button>
+</sc-for>
+<sc-if value="{{adding}}" hint-placeholder-val="{{false}}">
+<div style="border-top: 1px solid #f3f3f3; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; background: #e9f2ff;">
+<span style="font-size: 13px; font-weight: 600; color: #3347ff; text-transform: uppercase;">New Unit</span>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600;">Unit name
+<input value="{{newUnit.name}}" onChange="{{newUnit.setName}}" placeholder="e.g. 34th Eagles" style="height: 44px; box-sizing: border-box; border: 1px solid #dddddd; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; background: #ffffff;">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600;">Aircraft types
+<input value="{{newUnit.types}}" onChange="{{newUnit.setTypes}}" placeholder="Separate types with commas" style="height: 44px; box-sizing: border-box; border: 1px solid #dddddd; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; background: #ffffff;">
+</label>
+<sc-if value="{{newUnit.hasErr}}" hint-placeholder-val="{{false}}"><span style="font-size: 13.5px; font-weight: 600; color: #c62828;">{{newUnit.err}}</span></sc-if>
+<div style="display: flex; gap: 12px;">
+<button type="button" onClick="{{newUnit.save}}" style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: #3347ff; color: #ffffff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;">Add Unit</button>
+<button type="button" onClick="{{newUnit.cancel}}" style="height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #6a9dff; background: #ffffff; color: #3347ff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;">Cancel</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{notAdding}}" hint-placeholder-val="{{true}}">
+<div style="border-top: 1px solid #f3f3f3; padding: 12px 18px;">
+<button type="button" onClick="{{startAdd}}" style="height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #6a9dff; background: #ffffff; color: #3347ff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;">＋ Add Unit</button>
+</div>
+</sc-if>
+</aside>
+
+<sc-if value="{{hasCur}}" hint-placeholder-val="{{true}}">
+<div style="flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
+
+<section style="background: #ffffff; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+<span style="font-size: 13px; font-weight: 600; color: #3347ff; text-transform: uppercase;">Unit Details</span>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px;">
+<label style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600;">Unit name
+<input value="{{cur.name}}" onChange="{{cur.setName}}" style="height: 44px; box-sizing: border-box; border: 1px solid #dddddd; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; background: #ffffff; font-weight: 600;">
+</label>
+<label style="flex: 0 1 220px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600;">Color on the Status report
+<select value="{{cur.color}}" onChange="{{cur.setColor}}" style="height: 44px; box-sizing: border-box; border: 1px solid #dddddd; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; background: #ffffff;">
+<sc-for list="{{colorOpts}}" as="o" hint-placeholder-count="8">
+<option value="{{o.id}}">{{o.label}}</option>
+</sc-for>
+</select>
+</label>
+<span aria-hidden="true" style="min-width: 120px; white-space: nowrap; height: 44px; box-sizing: border-box; border-radius: 6px; display: flex; align-items: center; padding: 0 10px; font-size: 13px; font-weight: 700; background: {{cur.band}}; color: {{cur.bandInk}};">{{cur.bandText}}</span>
+<button type="button" onClick="{{cur.save}}" style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: #3347ff; color: #ffffff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;">Save Unit</button>
+</div>
+<sc-if value="{{cur.hasErr}}" hint-placeholder-val="{{false}}"><span style="font-size: 13.5px; font-weight: 600; color: #c62828;">{{cur.err}}</span></sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid #f3f3f3;">
+<span style="font-size: 13.5px; color: #666666;">{{cur.removeNote}}</span>
+<button type="button" onClick="{{cur.remove}}" style="height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #c62828; background: #ffffff; color: #c62828; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;">Remove Unit</button>
+</div>
+</section>
+
+<section style="background: #ffffff; border-radius: 10px; display: flex; flex-direction: column;">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 16px 18px;">
+<span style="font-size: 13px; font-weight: 600; color: #3347ff; text-transform: uppercase;">Aircraft Types · {{cur.name}}</span>
+<span style="font-size: 13.5px; color: #666666;">A unit can fly more than one type. Each aircraft below is set to one of these types.</span>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 130px 190px; gap: 12px; align-items: center; padding: 8px 18px; font-size: 13px; font-weight: 600; color: #3347ff; text-transform: uppercase; border-top: 1px solid #dddddd; border-bottom: 1px solid #dddddd;">
+<span>Type</span><span>Aircraft</span><span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Actions</span></span>
+</div>
+<sc-for list="{{typeRows}}" as="t" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 130px 190px; gap: 12px; align-items: center; padding: 8px 18px; border-top: 1px solid #f3f3f3; background: {{t.bg}};">
+<span style="display: {{t.vDisp}}; font-size: 15px; font-weight: 600;">{{t.name}}</span>
+<input value="{{t.draft}}" onChange="{{t.setDraft}}" aria-label="Type name" style="height: 44px; box-sizing: border-box; border: 1px solid #dddddd; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; background: #ffffff; display: {{t.eDisp}}; width: 100%;">
+<span style="font-size: 13.5px; color: #666666;">{{t.count}}</span>
+<span style="display: flex; justify-content: flex-end; gap: 4px;">
+<button type="button" onClick="{{t.edit}}" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: {{t.vDisp}}; color: #2b39cd;">Rename</button>
+<button type="button" onClick="{{t.remove}}" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: {{t.vDisp}}; color: #c62828;">Remove</button>
+<button type="button" onClick="{{t.save}}" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: {{t.eDisp}}; color: #2b39cd;">Save</button>
+<button type="button" onClick="{{t.cancel}}" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: {{t.eDisp}}; color: #666666;">Cancel</button>
+</span>
+</div>
+</sc-for>
+<sc-if value="{{noTypes}}" hint-placeholder-val="{{false}}">
+<span style="padding: 14px 18px; border-top: 1px solid #f3f3f3; font-size: 15px; color: #666666;">No aircraft types yet. Add the types this unit flies.</span>
+</sc-if>
+<div style="border-top: 1px solid #dddddd; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; background: #f8f9ff;">
+<label style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600;">Add a type
+<input value="{{newType.value}}" onChange="{{newType.set}}" placeholder="e.g. MC-130J Commando II" style="height: 44px; box-sizing: border-box; border: 1px solid #dddddd; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; background: #ffffff;">
+</label>
+<button type="button" onClick="{{newType.save}}" style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: #3347ff; color: #ffffff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;">Add Type</button>
+<sc-if value="{{newType.hasErr}}" hint-placeholder-val="{{false}}"><span style="flex: 1 1 100%; font-size: 13.5px; font-weight: 600; color: #c62828;">{{newType.err}}</span></sc-if>
+</div>
+</section>
+
+<section style="background: #ffffff; border-radius: 10px; display: flex; flex-direction: column;">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 16px 18px;">
+<span style="font-size: 13px; font-weight: 600; color: #3347ff; text-transform: uppercase;">Aircraft · {{cur.name}}</span>
+<span style="font-size: 13.5px; color: #666666;">{{acCaption}}</span>
+</div>
+<div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 230px 150px; gap: 12px; align-items: center; padding: 8px 18px; font-size: 13px; font-weight: 600; color: #3347ff; text-transform: uppercase; border-top: 1px solid #dddddd; border-bottom: 1px solid #dddddd;">
+<span>Tail (A####)</span><span>Aircraft Type</span><span>Move to Unit</span><span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Actions</span></span>
+</div>
+<sc-for list="{{acRows}}" as="a" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 230px 150px; gap: 12px; align-items: center; padding: 8px 18px; border-top: 1px solid #f3f3f3; background: {{a.bg}};">
+<a href="AircraftHistory.html" style="display: {{a.vDisp}}; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15px; font-weight: 600;">{{a.tail}}</a>
+<input value="{{a.dTail}}" onChange="{{a.setTail}}" aria-label="Tail number" inputmode="numeric" maxlength="4" style="height: 44px; box-sizing: border-box; border: 1px solid #dddddd; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; background: #ffffff; display: {{a.eDisp}}; width: 100%; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-weight: 600;">
+<select value="{{a.type}}" onChange="{{a.setType}}" aria-label="Aircraft type for {{a.tail}}" style="height: 44px; box-sizing: border-box; border: 1px solid #dddddd; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; background: #ffffff; width: 100%; color: {{a.typeInk}};">
+<sc-for list="{{a.typeOpts}}" as="o" hint-placeholder-count="3">
+<option value="{{o.value}}">{{o.label}}</option>
+</sc-for>
+</select>
+<select value="{{a.unitId}}" onChange="{{a.move}}" aria-label="Move {{a.tail}} to another unit" style="height: 44px; box-sizing: border-box; border: 1px solid #dddddd; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; background: #ffffff; width: 100%;">
+<sc-for list="{{unitOpts}}" as="o" hint-placeholder-count="6">
+<option value="{{o.id}}">{{o.name}}</option>
+</sc-for>
+</select>
+<span style="display: flex; justify-content: flex-end; gap: 4px;">
+<button type="button" onClick="{{a.edit}}" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: {{a.vDisp}}; color: #2b39cd;">Edit</button>
+<button type="button" onClick="{{a.remove}}" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: {{a.vDisp}}; color: #c62828;">Remove</button>
+<button type="button" onClick="{{a.save}}" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: {{a.eDisp}}; color: #2b39cd;">Save</button>
+<button type="button" onClick="{{a.cancel}}" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: {{a.eDisp}}; color: #666666;">Cancel</button>
+</span>
+</div>
+</sc-for>
+<sc-if value="{{noAc}}" hint-placeholder-val="{{false}}">
+<span style="padding: 16px 18px; border-top: 1px solid #f3f3f3; font-size: 15px; color: #666666;">No aircraft assigned yet. Add tail numbers below.</span>
+</sc-if>
+<div style="border-top: 1px solid #dddddd; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; background: #f8f9ff;">
+<span style="font-size: 13px; font-weight: 600; color: #3347ff; text-transform: uppercase;">Add Aircraft</span>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px;">
+<label style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600;">Tail numbers
+<input value="{{add.tails}}" onChange="{{add.setTails}}" placeholder="4 digits each · e.g. 5855, 5861" style="height: 44px; box-sizing: border-box; border: 1px solid #dddddd; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; background: #ffffff; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;">
+</label>
+<label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600;">Aircraft type
+<select value="{{add.type}}" onChange="{{add.setType}}" style="height: 44px; box-sizing: border-box; border: 1px solid #dddddd; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; background: #ffffff;">
+<sc-for list="{{add.typeOpts}}" as="o" hint-placeholder-count="3">
+<option value="{{o.value}}">{{o.label}}</option>
+</sc-for>
+</select>
+</label>
+<button type="button" onClick="{{add.save}}" style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: #3347ff; color: #ffffff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;">Add Aircraft</button>
+</div>
+<sc-if value="{{add.hasErr}}" hint-placeholder-val="{{false}}"><span style="font-size: 13.5px; font-weight: 600; color: #c62828;">{{add.err}}</span></sc-if>
+<span style="font-size: 13.5px; color: #666666;">Separate several tail numbers with commas or spaces. A tail number can belong to only one unit; to change units, use Move to Unit.</span>
+</div>
+</section>
+</div>
+</sc-if>
+</div>
+<span style="font-size: 13.5px; color: #666666;">Prototype: the list is kept in this browser, so changes show on the other pages when they are opened or reloaded. Reset to Sample List puts back the sample units.</span>
+</main>
+<sc-if value="{{confirm.open}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; top: 72px; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(16, 18, 35, 0.5); display: flex; justify-content: center; align-items: flex-start; padding: 48px 24px; box-sizing: border-box;">
+<div role="alertdialog" aria-modal="true" aria-label="{{confirm.title}}" style="position: sticky; top: 96px; width: 100%; max-width: 520px; background: #ffffff; border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column;">
+<div style="padding: 20px 24px 8px; display: flex; flex-direction: column; gap: 10px;">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700;">{{confirm.title}}</h2>
+<span style="font-size: 15px; line-height: 1.5;">{{confirm.message}}</span>
+<span style="font-size: 13.5px; color: #666666; line-height: 1.5;">{{confirm.detail}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; padding: 16px 24px 20px;">
+<button type="button" onClick="{{confirm.cancel}}" style="height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #6a9dff; background: #ffffff; color: #3347ff; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;">No, Cancel</button>
+<button type="button" onClick="{{confirm.ok}}" style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: {{confirm.okBg}}; color: #ffffff; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;">{{confirm.okLabel}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</script>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let units = [{"id": "u73", "name": "73rd Phantoms", "color": "green", "types": ["AC-130J Ghostrider"], "tails": [{"tail": "5751", "type": "AC-130J Ghostrider"}, {"tail": "5753", "type": "AC-130J Ghostrider"}, {"tail": "5759", "type": "AC-130J Ghostrider"}, {"tail": "5763", "type": "AC-130J Ghostrider"}, {"tail": "5771", "type": "AC-130J Ghostrider"}, {"tail": "5776", "type": "AC-130J Ghostrider"}, {"tail": "5789", "type": "AC-130J Ghostrider"}, {"tail": "5795", "type": "AC-130J Ghostrider"}, {"tail": "5801", "type": "AC-130J Ghostrider"}, {"tail": "5809", "type": "AC-130J Ghostrider"}, {"tail": "5817", "type": "AC-130J Ghostrider"}, {"tail": "5823", "type": "AC-130J Ghostrider"}, {"tail": "5831", "type": "AC-130J Ghostrider"}, {"tail": "5838", "type": "AC-130J Ghostrider"}, {"tail": "5844", "type": "AC-130J Ghostrider"}, {"tail": "5850", "type": "AC-130J Ghostrider"}]}, {"id": "u150", "name": "150th Tacos", "color": "gold", "types": ["HC-130J", "MC-130J", "HH-60G/W", "CV-22", "C-26"], "tails": [{"tail": "5702", "type": "HC-130J"}, {"tail": "5706", "type": "HC-130J"}, {"tail": "5710", "type": "HC-130J"}, {"tail": "5714", "type": "HC-130J"}, {"tail": "5718", "type": "MC-130J"}, {"tail": "5722", "type": "MC-130J"}, {"tail": "5726", "type": "MC-130J"}, {"tail": "5730", "type": "MC-130J"}, {"tail": "5734", "type": "HH-60G/W"}, {"tail": "5738", "type": "HH-60G/W"}, {"tail": "5742", "type": "HH-60G/W"}, {"tail": "5746", "type": "CV-22"}, {"tail": "5774", "type": "CV-22"}, {"tail": "5778", "type": "CV-22"}, {"tail": "5782", "type": "C-26"}, {"tail": "5786", "type": "C-26"}]}, {"id": "u415", "name": "415th Stalkers", "color": "red", "types": ["HC-130J Combat King II", "MC-130J Commando II"], "tails": [{"tail": "6611", "type": "HC-130J Combat King II"}, {"tail": "6614", "type": "HC-130J Combat King II"}, {"tail": "6618", "type": "HC-130J Combat King II"}, {"tail": "6622", "type": "HC-130J Combat King II"}, {"tail": "6625", "type": "HC-130J Combat King II"}, {"tail": "6629", "type": "MC-130J Commando II"}, {"tail": "6633", "type": "MC-130J Commando II"}, {"tail": "6637", "type": "MC-130J Commando II"}, {"tail": "6640", "type": "MC-130J Commando II"}, {"tail": "6644", "type": "MC-130J Commando II"}]}, {"id": "u71", "name": "71st Ospreys", "color": "darkgold", "types": ["CV-22B Osprey"], "tails": [{"tail": "0041", "type": "CV-22B Osprey"}, {"tail": "0044", "type": "CV-22B Osprey"}, {"tail": "0047", "type": "CV-22B Osprey"}, {"tail": "0051", "type": "CV-22B Osprey"}, {"tail": "0055", "type": "CV-22B Osprey"}, {"tail": "0058", "type": "CV-22B Osprey"}, {"tail": "0062", "type": "CV-22B Osprey"}, {"tail": "0066", "type": "CV-22B Osprey"}, {"tail": "0069", "type": "CV-22B Osprey"}, {"tail": "0073", "type": "CV-22B Osprey"}, {"tail": "0075", "type": "CV-22B Osprey"}, {"tail": "0078", "type": "CV-22B Osprey"}, {"tail": "0081", "type": "CV-22B Osprey"}, {"tail": "0084", "type": "CV-22B Osprey"}, {"tail": "0088", "type": "CV-22B Osprey"}, {"tail": "0091", "type": "CV-22B Osprey"}]}, {"id": "u512b7", "name": "512th Bandit 7", "color": "blue", "types": [], "tails": [{"tail": "3302", "type": ""}, {"tail": "3305", "type": ""}, {"tail": "3309", "type": ""}, {"tail": "3312", "type": ""}, {"tail": "3316", "type": ""}, {"tail": "3320", "type": ""}, {"tail": "3324", "type": ""}, {"tail": "3328", "type": ""}]}, {"id": "u512b6", "name": "512th Bandit 6", "color": "lightblue", "types": ["HH-60W Jolly Green II", "UH-1N Huey"], "tails": [{"tail": "4471", "type": "HH-60W Jolly Green II"}, {"tail": "4474", "type": "HH-60W Jolly Green II"}, {"tail": "4477", "type": "HH-60W Jolly Green II"}, {"tail": "4480", "type": "HH-60W Jolly Green II"}, {"tail": "4482", "type": "HH-60W Jolly Green II"}, {"tail": "4485", "type": "HH-60W Jolly Green II"}, {"tail": "4488", "type": "HH-60W Jolly Green II"}, {"tail": "4490", "type": "HH-60W Jolly Green II"}, {"tail": "4493", "type": "UH-1N Huey"}, {"tail": "4496", "type": "UH-1N Huey"}, {"tail": "4499", "type": "UH-1N Huey"}, {"tail": "4502", "type": "UH-1N Huey"}, {"tail": "4505", "type": "UH-1N Huey"}, {"tail": "4508", "type": "UH-1N Huey"}, {"tail": "4511", "type": "UH-1N Huey"}, {"tail": "4514", "type": "UH-1N Huey"}]}];
+    try { const saved = JSON.parse(window.localStorage.getItem('moc.fleet.v2') || 'null'); if (Array.isArray(saved) && saved.length) units = saved; } catch (err) { /* storage unavailable */ }
+    this.state = { units, cur: units[0] ? units[0].id : null, adding: false, nu: { name: '', types: '' }, nuErr: '', det: null, detErr: '', nt: '', ntErr: '', editType: null, typeDraft: '', add: { tails: '', type: null }, addErr: '', editTail: null, ed: null, msg: null, confirm: null, seq: 1 };
+  }
+  renderVals() {
+    const SEED = [{"id": "u73", "name": "73rd Phantoms", "color": "green", "types": ["AC-130J Ghostrider"], "tails": [{"tail": "5751", "type": "AC-130J Ghostrider"}, {"tail": "5753", "type": "AC-130J Ghostrider"}, {"tail": "5759", "type": "AC-130J Ghostrider"}, {"tail": "5763", "type": "AC-130J Ghostrider"}, {"tail": "5771", "type": "AC-130J Ghostrider"}, {"tail": "5776", "type": "AC-130J Ghostrider"}, {"tail": "5789", "type": "AC-130J Ghostrider"}, {"tail": "5795", "type": "AC-130J Ghostrider"}, {"tail": "5801", "type": "AC-130J Ghostrider"}, {"tail": "5809", "type": "AC-130J Ghostrider"}, {"tail": "5817", "type": "AC-130J Ghostrider"}, {"tail": "5823", "type": "AC-130J Ghostrider"}, {"tail": "5831", "type": "AC-130J Ghostrider"}, {"tail": "5838", "type": "AC-130J Ghostrider"}, {"tail": "5844", "type": "AC-130J Ghostrider"}, {"tail": "5850", "type": "AC-130J Ghostrider"}]}, {"id": "u150", "name": "150th Tacos", "color": "gold", "types": ["HC-130J", "MC-130J", "HH-60G/W", "CV-22", "C-26"], "tails": [{"tail": "5702", "type": "HC-130J"}, {"tail": "5706", "type": "HC-130J"}, {"tail": "5710", "type": "HC-130J"}, {"tail": "5714", "type": "HC-130J"}, {"tail": "5718", "type": "MC-130J"}, {"tail": "5722", "type": "MC-130J"}, {"tail": "5726", "type": "MC-130J"}, {"tail": "5730", "type": "MC-130J"}, {"tail": "5734", "type": "HH-60G/W"}, {"tail": "5738", "type": "HH-60G/W"}, {"tail": "5742", "type": "HH-60G/W"}, {"tail": "5746", "type": "CV-22"}, {"tail": "5774", "type": "CV-22"}, {"tail": "5778", "type": "CV-22"}, {"tail": "5782", "type": "C-26"}, {"tail": "5786", "type": "C-26"}]}, {"id": "u415", "name": "415th Stalkers", "color": "red", "types": ["HC-130J Combat King II", "MC-130J Commando II"], "tails": [{"tail": "6611", "type": "HC-130J Combat King II"}, {"tail": "6614", "type": "HC-130J Combat King II"}, {"tail": "6618", "type": "HC-130J Combat King II"}, {"tail": "6622", "type": "HC-130J Combat King II"}, {"tail": "6625", "type": "HC-130J Combat King II"}, {"tail": "6629", "type": "MC-130J Commando II"}, {"tail": "6633", "type": "MC-130J Commando II"}, {"tail": "6637", "type": "MC-130J Commando II"}, {"tail": "6640", "type": "MC-130J Commando II"}, {"tail": "6644", "type": "MC-130J Commando II"}]}, {"id": "u71", "name": "71st Ospreys", "color": "darkgold", "types": ["CV-22B Osprey"], "tails": [{"tail": "0041", "type": "CV-22B Osprey"}, {"tail": "0044", "type": "CV-22B Osprey"}, {"tail": "0047", "type": "CV-22B Osprey"}, {"tail": "0051", "type": "CV-22B Osprey"}, {"tail": "0055", "type": "CV-22B Osprey"}, {"tail": "0058", "type": "CV-22B Osprey"}, {"tail": "0062", "type": "CV-22B Osprey"}, {"tail": "0066", "type": "CV-22B Osprey"}, {"tail": "0069", "type": "CV-22B Osprey"}, {"tail": "0073", "type": "CV-22B Osprey"}, {"tail": "0075", "type": "CV-22B Osprey"}, {"tail": "0078", "type": "CV-22B Osprey"}, {"tail": "0081", "type": "CV-22B Osprey"}, {"tail": "0084", "type": "CV-22B Osprey"}, {"tail": "0088", "type": "CV-22B Osprey"}, {"tail": "0091", "type": "CV-22B Osprey"}]}, {"id": "u512b7", "name": "512th Bandit 7", "color": "blue", "types": [], "tails": [{"tail": "3302", "type": ""}, {"tail": "3305", "type": ""}, {"tail": "3309", "type": ""}, {"tail": "3312", "type": ""}, {"tail": "3316", "type": ""}, {"tail": "3320", "type": ""}, {"tail": "3324", "type": ""}, {"tail": "3328", "type": ""}]}, {"id": "u512b6", "name": "512th Bandit 6", "color": "lightblue", "types": ["HH-60W Jolly Green II", "UH-1N Huey"], "tails": [{"tail": "4471", "type": "HH-60W Jolly Green II"}, {"tail": "4474", "type": "HH-60W Jolly Green II"}, {"tail": "4477", "type": "HH-60W Jolly Green II"}, {"tail": "4480", "type": "HH-60W Jolly Green II"}, {"tail": "4482", "type": "HH-60W Jolly Green II"}, {"tail": "4485", "type": "HH-60W Jolly Green II"}, {"tail": "4488", "type": "HH-60W Jolly Green II"}, {"tail": "4490", "type": "HH-60W Jolly Green II"}, {"tail": "4493", "type": "UH-1N Huey"}, {"tail": "4496", "type": "UH-1N Huey"}, {"tail": "4499", "type": "UH-1N Huey"}, {"tail": "4502", "type": "UH-1N Huey"}, {"tail": "4505", "type": "UH-1N Huey"}, {"tail": "4508", "type": "UH-1N Huey"}, {"tail": "4511", "type": "UH-1N Huey"}, {"tail": "4514", "type": "UH-1N Huey"}]}];
+    const PAL = {"green": ["Green", "#3c7d22", "#ffffff", "#b5e6a2"], "gold": ["Gold", "#ffc000", "#c00000", "#f7d18d"], "red": ["Red", "#ff0000", "#ffffff", "#e39d91"], "darkgold": ["Dark gold", "#e1a705", "#ffffff", "#f7d18d"], "blue": ["Blue", "#0038ea", "#ffffff", "#4d93d9"], "lightblue": ["Light blue", "#61cbf3", "#0e2841", "#c0e6f5"], "purple": ["Purple", "#7030a0", "#ffffff", "#d9c3e9"], "grey": ["Grey", "#7f7f7f", "#ffffff", "#e7e6e6"]};
+    const S = this.state;
+    const units = S.units;
+    const cur = units.find((u) => u.id === S.cur) || units[0] || null;
+    const say = (text, kind) => ({ text, kind: kind || 'ok' });
+    const ownerOf = (tail) => units.find((u) => u.tails.some((a) => a.tail === tail));
+    // Every change is kept in this browser so the other pages pick it up.
+    const save = (next) => { try { window.localStorage.setItem('moc.fleet.v2', JSON.stringify(next)); } catch (err) { /* storage unavailable */ } };
+    const setUnits = (next, extra) => { save(next); this.setState({ units: next, ...(extra || {}) }); };
+    const patchCur = (fn, extra) => setUnits(units.map((u) => u.id === cur.id ? fn(u) : u), extra);
+    const total = units.reduce((n, u) => n + u.tails.length, 0);
+    const reset = { det: null, detErr: '', nt: '', ntErr: '', editType: null, add: { tails: '', type: null }, addErr: '', editTail: null, ed: null };
+    const unitList = units.map((u) => {
+      const on = cur && u.id === cur.id;
+      return { name: u.name, on, swatch: (PAL[u.color] || PAL.grey)[1],
+        caption: u.tails.length + ' aircraft · ' + (u.types.length ? u.types.length + (u.types.length === 1 ? ' type' : ' types') : 'no types set'),
+        bg: on ? '#e9f2ff' : '#ffffff', edge: on ? '#3347ff' : 'transparent',
+        pick: () => this.setState({ cur: u.id, ...reset }) };
+    });
+    const nameTaken = (name, exceptId) => units.some((u) => u.id !== exceptId && u.name.trim().toLowerCase() === name.trim().toLowerCase());
+    const splitList = (s) => [...new Set(String(s || '').split(',').map((x) => x.trim()).filter(Boolean))];
+    const nu = S.nu;
+    const used = units.map((u) => u.color);
+    const newUnit = {
+      name: nu.name, types: nu.types, err: S.nuErr, hasErr: !!S.nuErr,
+      setName: (e) => this.setState({ nu: { ...nu, name: e.target.value }, nuErr: '' }),
+      setTypes: (e) => this.setState({ nu: { ...nu, types: e.target.value }, nuErr: '' }),
+      cancel: () => this.setState({ adding: false, nu: { name: '', types: '' }, nuErr: '' }),
+      save: () => {
+        const name = nu.name.trim();
+        if (!name) return this.setState({ nuErr: 'Enter a unit name.' });
+        if (nameTaken(name)) return this.setState({ nuErr: 'A unit named ' + name + ' is already on the list.' });
+        const id = 'n' + Date.now();
+        const color = Object.keys(PAL).find((c) => !used.includes(c)) || 'grey';
+        setUnits(units.concat([{ id, name, color, types: splitList(nu.types), tails: [] }]), { ...reset, cur: id, adding: false, nu: { name: '', types: '' }, nuErr: '', msg: say(name + ' added. Add its aircraft types and aircraft below.') });
+      }
+    };
+    const det = S.det || (cur ? { name: cur.name, color: cur.color } : { name: '', color: 'grey' });
+    const detPal = PAL[det.color] || PAL.grey;
+    const curVals = cur ? {
+      name: det.name, color: det.color, err: S.detErr, hasErr: !!S.detErr,
+      band: detPal[1], bandInk: detPal[2], bandText: String(det.name || 'UNIT').toUpperCase(),
+      setName: (e) => this.setState({ det: { ...det, name: e.target.value }, detErr: '' }),
+      setColor: (e) => this.setState({ det: { ...det, color: e.target.value }, detErr: '' }),
+      save: () => {
+        const name = det.name.trim();
+        if (!name) return this.setState({ detErr: 'Enter a unit name.' });
+        if (nameTaken(name, cur.id)) return this.setState({ detErr: 'A unit named ' + name + ' is already on the list.' });
+        const was = cur.name;
+        patchCur((u) => ({ ...u, name, color: det.color }), { det: null, msg: say(was === name ? name + ' saved.' : was + ' renamed to ' + name + '.') });
+      },
+      removeNote: cur.tails.length ? 'To remove this unit, move or remove its ' + cur.tails.length + ' aircraft first.' : 'This unit has no aircraft and can be removed.',
+      remove: () => {
+        if (cur.tails.length) return this.setState({ msg: say('Move or remove the ' + cur.tails.length + ' aircraft in ' + cur.name + ' before removing the unit.', 'err') });
+        this.setState({ confirm: { title: 'Remove ' + cur.name + '?', message: 'The unit comes off the Unit filter and every page.', detail: 'Its past log entries, sorties and ETICs stay on record.', okLabel: 'Yes, Remove', danger: true,
+          run: () => { const next = units.filter((u) => u.id !== cur.id); setUnits(next, { ...reset, cur: next.length ? next[0].id : null, msg: say(cur.name + ' removed.') }); } } });
+      }
+    } : {};
+    const colorOpts = Object.keys(PAL).map((id) => ({ id, label: PAL[id][0] }));
+    // Aircraft types for the selected unit
+    const typeRows = cur ? cur.types.map((t) => {
+      const n = cur.tails.filter((a) => a.type === t).length;
+      const editing = S.editType === t;
+      return {
+        name: t, count: n + ' aircraft', draft: editing ? S.typeDraft : t,
+        vDisp: editing ? 'none' : 'block', eDisp: editing ? 'block' : 'none', bg: editing ? '#e9f2ff' : '#ffffff',
+        setDraft: (e) => this.setState({ typeDraft: e.target.value }),
+        edit: () => this.setState({ editType: t, typeDraft: t }),
+        cancel: () => this.setState({ editType: null }),
+        save: () => {
+          const nt = String(S.typeDraft).trim();
+          if (!nt) return this.setState({ msg: say('Enter a type name.', 'err') });
+          if (nt !== t && cur.types.includes(nt)) return this.setState({ msg: say(cur.name + ' already has ' + nt + '.', 'err') });
+          patchCur((u) => ({ ...u, types: u.types.map((x) => x === t ? nt : x), tails: u.tails.map((a) => a.type === t ? { ...a, type: nt } : a) }), { editType: null, msg: say(t === nt ? t + ' saved.' : t + ' renamed to ' + nt + ' for ' + n + ' aircraft.') });
+        },
+        remove: () => {
+          const run = () => patchCur((u) => ({ ...u, types: u.types.filter((x) => x !== t), tails: u.tails.map((a) => a.type === t ? { ...a, type: '' } : a) }), { msg: say(t + ' removed from ' + cur.name + '.') });
+          if (!n) return run();
+          this.setState({ confirm: { title: 'Remove ' + t + '?', message: n + ' aircraft in ' + cur.name + ' are set to ' + t + '. They will show No type set until you choose another type.', detail: 'Their history stays on record.', okLabel: 'Yes, Remove', danger: true, run } });
+        }
+      };
+    }) : [];
+    const newType = {
+      value: S.nt, err: S.ntErr, hasErr: !!S.ntErr,
+      set: (e) => this.setState({ nt: e.target.value, ntErr: '' }),
+      save: () => {
+        const t = S.nt.trim();
+        if (!t) return this.setState({ ntErr: 'Enter a type name.' });
+        if (cur.types.includes(t)) return this.setState({ ntErr: cur.name + ' already has ' + t + '.' });
+        patchCur((u) => ({ ...u, types: u.types.concat([t]) }), { nt: '', ntErr: '', msg: say(t + ' added to ' + cur.name + '.') });
+      }
+    };
+    const typeOpts = (u, keep) => [{ value: '', label: 'No type set' }].concat(u.types.map((t) => ({ value: t, label: t }))).concat(keep && !u.types.includes(keep) ? [{ value: keep, label: keep }] : []);
+    const unitOpts = units.map((u) => ({ id: u.id, name: u.name }));
+    const sorted = cur ? cur.tails.slice().sort((a, b) => a.tail.localeCompare(b.tail)) : [];
+    const ed = S.ed;
+    const acRows = sorted.map((a) => {
+      const editing = S.editTail === a.tail;
+      return {
+        tail: a.tail, unitId: cur.id, type: a.type || '', typeOpts: typeOpts(cur, a.type), typeInk: a.type ? '#111111' : '#666666',
+        vDisp: editing ? 'none' : 'block', eDisp: editing ? 'block' : 'none', bg: editing ? '#e9f2ff' : '#ffffff',
+        dTail: editing ? ed.tail : a.tail,
+        setTail: (e) => this.setState({ ed: { tail: e.target.value } }),
+        edit: () => this.setState({ editTail: a.tail, ed: { tail: a.tail } }),
+        cancel: () => this.setState({ editTail: null, ed: null }),
+        save: () => {
+          const t = String(ed.tail).trim();
+          if (!/^\d{4}$/.test(t)) return this.setState({ msg: say('Tail numbers are 4 digits (A####).', 'err') });
+          const other = t !== a.tail && ownerOf(t);
+          if (other) return this.setState({ msg: say(t + ' is already in ' + other.name + '.', 'err') });
+          patchCur((u) => ({ ...u, tails: u.tails.map((x) => x.tail === a.tail ? { ...x, tail: t } : x) }), { editTail: null, ed: null, msg: say(t === a.tail ? a.tail + ' saved.' : a.tail + ' changed to ' + t + '.') });
+        },
+        setType: (e) => { const v = e.target.value; patchCur((u) => ({ ...u, tails: u.tails.map((x) => x.tail === a.tail ? { ...x, type: v } : x) }), { msg: say(a.tail + ' set to ' + (v || 'No type set') + '.') }); },
+        move: (e) => {
+          const to = units.find((u) => u.id === e.target.value);
+          if (!to || to.id === cur.id) return;
+          const addType = a.type && !to.types.includes(a.type);
+          setUnits(units.map((u) => u.id === cur.id ? { ...u, tails: u.tails.filter((x) => x.tail !== a.tail) } : u.id === to.id ? { ...u, types: addType ? u.types.concat([a.type]) : u.types, tails: u.tails.concat([a]) } : u),
+            { msg: say(a.tail + ' moved from ' + cur.name + ' to ' + to.name + '.' + (addType ? ' ' + a.type + ' was added to ' + to.name + '\'s types.' : '')) });
+        },
+        remove: () => this.setState({ confirm: { title: 'Remove ' + a.tail + '?', message: a.tail + ' comes off ' + cur.name + ' and no longer appears on the Status page or in aircraft lists.', detail: 'Its history stays on record. To change its unit instead, use Move to Unit.', okLabel: 'Yes, Remove', danger: true,
+          run: () => patchCur((u) => ({ ...u, tails: u.tails.filter((x) => x.tail !== a.tail) }), { msg: say(a.tail + ' removed from ' + cur.name + '.') }) } })
+      };
+    });
+    const ad = S.add;
+    const addType = ad.type === null ? (cur && cur.types.length ? cur.types[0] : '') : ad.type;
+    const add = {
+      tails: ad.tails, type: addType, typeOpts: cur ? typeOpts(cur) : [], err: S.addErr, hasErr: !!S.addErr,
+      setTails: (e) => this.setState({ add: { ...ad, tails: e.target.value }, addErr: '' }),
+      setType: (e) => this.setState({ add: { ...ad, type: e.target.value }, addErr: '' }),
+      save: () => {
+        const list = [...new Set(String(ad.tails).split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean))];
+        if (!list.length) return this.setState({ addErr: 'Enter one or more tail numbers.' });
+        const bad = list.filter((t) => !/^\d{4}$/.test(t));
+        if (bad.length) return this.setState({ addErr: 'Tail numbers are 4 digits: ' + bad.join(', ') + '.' });
+        const taken = list.filter((t) => ownerOf(t)).map((t) => t + ' (' + ownerOf(t).name + ')');
+        if (taken.length) return this.setState({ addErr: 'Already assigned: ' + taken.join(', ') + '. Use Move to Unit to change units.' });
+        patchCur((u) => ({ ...u, tails: u.tails.concat(list.map((t) => ({ tail: t, type: addType }))) }), { add: { tails: '', type: ad.type }, addErr: '', msg: say(list.join(', ') + ' added to ' + cur.name + (addType ? ' as ' + addType : '') + '.') });
+      }
+    };
+    const m = S.msg;
+    const c = S.confirm;
+    return {
+      totalLine: units.length + (units.length === 1 ? ' unit · ' : ' units · ') + total + ' aircraft',
+      msg: { show: !!m, text: m ? m.text : '', bg: m && m.kind === 'err' ? '#fdecea' : '#bcd682', color: m && m.kind === 'err' ? '#c62828' : '#2c6e31', close: () => this.setState({ msg: null }) },
+      unitCount: units.length,
+      unitList,
+      adding: S.adding, notAdding: !S.adding,
+      startAdd: () => this.setState({ adding: true, nu: { name: '', types: '' }, nuErr: '' }),
+      newUnit,
+      hasCur: !!cur,
+      cur: curVals,
+      colorOpts,
+      typeRows, noTypes: !!cur && cur.types.length === 0, newType,
+      unitOpts,
+      acRows,
+      noAc: !!cur && cur.tails.length === 0,
+      acCaption: cur ? cur.tails.length + ' aircraft · sorted by tail number · pick each aircraft\'s type from this unit\'s types' : '',
+      add,
+      askReset: () => this.setState({ confirm: { title: 'Reset to the sample list?', message: 'Puts back the six sample units and their aircraft. Changes made on this page are lost.', detail: 'This only affects this prototype in this browser.', okLabel: 'Yes, Reset', danger: true,
+        run: () => { try { window.localStorage.removeItem('moc.fleet.v2'); } catch (err) { /* storage unavailable */ } this.setState({ units: SEED, cur: SEED[0].id, ...reset, msg: say('Sample list restored.') }); } } }),
+      confirm: { open: !!c, title: c ? c.title : '', message: c ? c.message : '', detail: c ? c.detail : '', okLabel: c ? c.okLabel : '', okBg: c && c.danger ? '#c62828' : '#3347ff',
+        cancel: () => this.setState({ confirm: null }),
+        ok: () => { const run = c && c.run; this.setState({ confirm: null }); if (run) run(); } }
+    };
+  }
+}
+</script>
+</body>
+</html>
